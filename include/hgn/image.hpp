@@ -27,6 +27,10 @@ class image final {
         return static_cast<image_usage_flag_bits>(info_.usage);
     }
 
+    [[nodiscard]] auto extent() const noexcept -> extent2d {
+        return {.width = info_.extent.width, .height = info_.extent.height};
+    }
+
     [[nodiscard]] auto get() noexcept -> raw::image& { return raw_; }
 
   private:

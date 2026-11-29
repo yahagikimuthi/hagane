@@ -111,4 +111,6 @@ enum class descriptor_type : std::uint32_t {  // NOLINT
     uniform_buffer         = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
     combined_image_sampler = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER
 };
+
+using extent2d = VkExtent2D;
 }  // namespace hgn

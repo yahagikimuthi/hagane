@@ -13,6 +13,7 @@
 #include "hgn/enums.hpp"
 #include "hgn/queue.hpp"
 #include "hgn/raw/raw.hpp"
+#include "hgn/surface.hpp"
 
 namespace hgn {
 class physical_device final {
@@ -75,6 +76,15 @@ class physical_device final {
         auto* raw = static_cast<raw::device*>(nullptr);
         return to_expected(vkCreateDevice(&get(), &info, nullptr, &raw))
             .transform([&]() noexcept -> device { return device{*raw, get()}; });
+    }
+
+    [[nodiscard]] auto current_extent(surface_khr& surface
+    ) noexcept -> std::expected<extent2d, result> {
+        auto capabilities = VkSurfaceCapabilitiesKHR{};  // NOLINT
+        return to_expected(
+                   vkGetPhysicalDeviceSurfaceCapabilitiesKHR(&get(), &surface.get(), &capabilities)
+        )
+            .transform([&]() noexcept -> extent2d { return capabilities.currentExtent; });
     }
 
     [[nodiscard]] auto get() noexcept -> raw::physical_device& { return raw_; }

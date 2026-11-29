@@ -63,6 +63,8 @@ class image_view final {
         return static_cast<image_aspect_flag_bits>(info_.subresourceRange.aspectMask);
     }
 
+    [[nodiscard]] auto image() const noexcept -> raw::image& { return *info_.image; }
+
     [[nodiscard]] auto get() noexcept -> raw::image_view& { return raw_; }
 
   private:

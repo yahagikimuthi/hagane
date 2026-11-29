@@ -139,27 +139,25 @@ class device final {
         auto info  = VkSamplerCreateInfo{};
         info.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
 
-        info.magFilter = VK_FILTER_LINEAR;
-        info.minFilter = VK_FILTER_LINEAR;
+        info.magFilter  = VK_FILTER_NEAREST;
+        info.minFilter  = VK_FILTER_NEAREST;
+        info.mipmapMode = VK_SAMPLER_MIPMAP_MODE_NEAREST;
 
-        info.addressModeU = VK_SAMPLER_ADDRESS_MODE_REPEAT;
-        info.addressModeV = VK_SAMPLER_ADDRESS_MODE_REPEAT;
-        info.addressModeW = VK_SAMPLER_ADDRESS_MODE_REPEAT;
+        info.addressModeU = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
+        info.addressModeV = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
+        info.addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
 
         info.anisotropyEnable = VK_FALSE;
-        info.maxAnisotropy    = get_physical_property().limits.maxSamplerAnisotropy;
+        info.maxAnisotropy    = 1.f;
+        info.mipLodBias       = 0.f;
+        info.minLod           = 0.f;
+        info.maxLod           = 0.f;
 
-        info.borderColor = VK_BORDER_COLOR_INT_OPAQUE_BLACK;
-
+        info.borderColor             = VK_BORDER_COLOR_FLOAT_OPAQUE_WHITE;
         info.unnormalizedCoordinates = VK_FALSE;
 
         info.compareEnable = VK_FALSE;
-        info.compareOp     = VK_COMPARE_OP_ALWAYS;
-
-        info.mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR;
-        info.mipLodBias = 0.f;
-        info.minLod     = 0.f;
-        info.maxLod     = 0.f;
+        info.compareOp     = VK_COMPARE_OP_LESS_OR_EQUAL;
 
         auto* raw = static_cast<raw::sampler*>(nullptr);
         return to_expected(vkCreateSampler(&get(), &info, nullptr, &raw))

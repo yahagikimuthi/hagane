@@ -34,8 +34,8 @@ class command_buffer final {
         return image_memory_barrier_executor{get()};
     }
 
-    [[nodiscard]] auto get_begin_rendering_executor() noexcept -> command_begin_rendering_executor {
-        return command_begin_rendering_executor{get()};
+    [[nodiscard]] auto get_begin_renderer() noexcept -> begin_renderer {
+        return begin_renderer{get()};
     }
 
     void bind_pipeline(graphics_pipeline& pipe) noexcept {

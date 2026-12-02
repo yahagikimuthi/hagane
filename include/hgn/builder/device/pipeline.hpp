@@ -93,12 +93,6 @@ class graphics_pipeline_creator final {
         color_blend_.sType         = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
         color_blend_.logicOpEnable = VK_FALSE;
 
-        shaders_[0].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-        shaders_[0].pName = "main";
-
-        shaders_[1].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-        shaders_[1].pName = "main";
-
         rendering_.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
     }
 
@@ -116,12 +110,14 @@ class graphics_pipeline_creator final {
         return *this;
     }
 
-    auto shaders(shader_module& vert, shader_module& frag) noexcept -> graphics_pipeline_creator& {
-        shaders_[0].stage  = VK_SHADER_STAGE_VERTEX_BIT;
-        shaders_[0].module = &vert.get();
-
-        shaders_[1].stage  = VK_SHADER_STAGE_FRAGMENT_BIT;
-        shaders_[1].module = &frag.get();
+    auto shader(shader_module& shader, const shader_stage_flag_bits stage) noexcept
+        -> graphics_pipeline_creator& {
+        auto info   = VkPipelineShaderStageCreateInfo{};  // NOLINT
+        info.sType  = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+        info.pName  = "main";
+        info.module = &shader.get();
+        info.stage  = static_cast<VkShaderStageFlagBits>(stage);
+        shaders_.emplace_back(info);
         return *this;
     }
 
@@ -166,7 +162,7 @@ class graphics_pipeline_creator final {
         info_.pRasterizationState = &rasterization_;
         info_.pMultisampleState   = &multisample_;
         info_.pColorBlendState    = &color_blend_;
-        info_.stageCount          = 2;
+        info_.stageCount          = static_cast<std::uint32_t>(shaders_.size());
         info_.pStages             = shaders_.data();
         info_.pNext               = &rendering_;
         info_.pDepthStencilState  = &depth_stencil;
@@ -205,7 +201,7 @@ class graphics_pipeline_creator final {
     // カラーブレンド全体の設定をまとめる構造体。複数のアタッチメントを受けたりブレンド定数を指定できる
     VkPipelineColorBlendStateCreateInfo color_blend_{};
     // パイプラインで使用するシェーダー構造体の配列
-    std::array<VkPipelineShaderStageCreateInfo, 2> shaders_{};  // NOLINT
+    std::vector<VkPipelineShaderStageCreateInfo> shaders_;
     // ダイナミックレンダリング用の構造体。どんなカラーフォーマットの画像に対して描画するか直接設定する
     VkPipelineRenderingCreateInfo       rendering_{};
     VkFormat                            color_attachment_{};

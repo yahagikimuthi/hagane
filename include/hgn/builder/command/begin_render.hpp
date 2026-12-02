@@ -9,10 +9,9 @@
 #include "hgn/raw/raw.hpp"
 
 namespace hgn {
-class command_begin_rendering_executor final {
+class begin_renderer final {
   public:
-    explicit command_begin_rendering_executor(raw::command_buffer& buffer) noexcept
-        : buffer_{std::ref(buffer)} {
+    explicit begin_renderer(raw::command_buffer& buffer) noexcept : buffer_{std::ref(buffer)} {
         info_.sType             = VK_STRUCTURE_TYPE_RENDERING_INFO;
         info_.renderArea.offset = {.x = 0, .y = 0};  // 画面描画範囲のオフセット
         info_.layerCount        = 1;
@@ -33,24 +32,23 @@ class command_begin_rendering_executor final {
         depth_attachment_.clearValue.depthStencil = {.depth = 1.f, .stencil = 0};  // 初期値
     }
 
-    auto color_image_view(image_view& view) noexcept -> command_begin_rendering_executor& {
+    auto color_image_view(image_view& view) noexcept -> begin_renderer& {
         color_attachment_.imageView = &view.get();
         return *this;
     }
 
     auto clear_color(const float r, const float g, const float b, const float a) noexcept
-        -> command_begin_rendering_executor& {
+        -> begin_renderer& {
         color_attachment_.clearValue.color = {{r, g, b, a}};
         return *this;
     }
 
-    auto extent(const std::uint32_t width, const std::uint32_t height) noexcept
-        -> command_begin_rendering_executor& {
+    auto extent(const std::uint32_t width, const std::uint32_t height) noexcept -> begin_renderer& {
         info_.renderArea.extent = {.width = width, .height = height};
         return *this;
     }
 
-    auto depth_image_view(image_view& view) noexcept -> command_begin_rendering_executor& {
+    auto depth_image_view(image_view& view) noexcept -> begin_renderer& {
         depth_attachment_.imageView = &view.get();
         return *this;
     }

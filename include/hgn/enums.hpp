@@ -2,9 +2,28 @@
 
 #include <cstdint>
 #include <expected>
+#include <type_traits>
 #include <utility>
 
 #include <vulkan/vulkan.h>
+
+namespace hgn::detail {
+template <typename T>
+    requires std::is_scoped_enum_v<T>
+[[nodiscard]] constexpr auto bit_or(const T a, const T b) noexcept -> T {
+    const auto raw_a = std::to_underlying(a);
+    const auto raw_b = std::to_underlying(b);
+    return static_cast<T>(raw_a | raw_b);
+}
+
+template <typename T>
+    requires std::is_scoped_enum_v<T>
+[[nodiscard]] constexpr auto bit_and(const T a, const T b) noexcept -> T {
+    const auto raw_a = std::to_underlying(a);
+    const auto raw_b = std::to_underlying(b);
+    return static_cast<T>(raw_a & raw_b);
+}
+}  // namespace hgn::detail
 
 namespace hgn {
 enum class result : std::int32_t {
@@ -26,9 +45,7 @@ enum class queue_flag_bits : std::int32_t { none = 0, graphics = VK_QUEUE_GRAPHI
 
 [[nodiscard]] constexpr auto operator&(const queue_flag_bits a, const queue_flag_bits b) noexcept
     -> queue_flag_bits {
-    const auto raw_a = std::to_underlying(a);
-    const auto raw_b = std::to_underlying(b);
-    return static_cast<queue_flag_bits>(raw_a & raw_b);
+    return detail::bit_or(a, b);
 }
 
 enum class surface_transform_flag_bits_khr : std::int32_t {};
@@ -70,15 +87,13 @@ enum class image_aspect_flag_bits : std::int32_t {  // NOLINT
 [[nodiscard]] constexpr auto operator|(
     const image_aspect_flag_bits a, const image_aspect_flag_bits b
 ) noexcept -> image_aspect_flag_bits {
-    const auto raw_a = std::to_underlying(a);
-    const auto raw_b = std::to_underlying(b);
-    return static_cast<image_aspect_flag_bits>(raw_a | raw_b);
+    return detail::bit_or(a, b);
 }
 
 constexpr auto operator|=(image_aspect_flag_bits& a, const image_aspect_flag_bits b) noexcept
     -> image_aspect_flag_bits& {
-    auto tmp = a | b;
-    return a = tmp;
+    const auto tmp = a | b;
+    return a       = tmp;
 }
 
 enum class image_usage_flag_bits : std::int32_t {  // NOLINT
@@ -90,9 +105,7 @@ enum class image_usage_flag_bits : std::int32_t {  // NOLINT
 [[nodiscard]] constexpr auto operator|(
     const image_usage_flag_bits a, const image_usage_flag_bits b
 ) noexcept -> image_usage_flag_bits {
-    auto raw_a = std::to_underlying(a);
-    auto raw_b = std::to_underlying(b);
-    return static_cast<image_usage_flag_bits>(raw_a | raw_b);
+    return detail::bit_or(a, b);
 }
 
 enum class buffer_usage_flag_bits : std::int32_t {  // NOLINT
@@ -106,6 +119,12 @@ enum class shader_stage_flag_bits : std::int32_t {  // NOLINT
     vertex   = VK_SHADER_STAGE_VERTEX_BIT,
     fragment = VK_SHADER_STAGE_FRAGMENT_BIT
 };
+
+[[nodiscard]] constexpr auto operator|(
+    const shader_stage_flag_bits a, const shader_stage_flag_bits b
+) noexcept -> shader_stage_flag_bits {
+    return detail::bit_or(a, b);
+}
 
 enum class descriptor_type : std::uint32_t {  // NOLINT
     uniform_buffer         = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,

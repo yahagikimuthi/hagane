@@ -54,8 +54,10 @@ class begin_renderer final {
     }
 
     void begin() noexcept {
-        info_.colorAttachmentCount = 1;
-        info_.pColorAttachments    = &color_attachment_;
+        if (color_attachment_.imageView != nullptr) {
+            info_.colorAttachmentCount = 1;
+            info_.pColorAttachments    = &color_attachment_;
+        }
 
         if (depth_attachment_.imageView != nullptr) info_.pDepthAttachment = &depth_attachment_;
 

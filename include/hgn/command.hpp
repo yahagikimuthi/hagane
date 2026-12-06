@@ -81,15 +81,15 @@ class command_buffer final {
     //  クラスか算術型であることが望ましい
     template <typename T>
     void push_constants(
-        pipeline_layout&             layout,
-        const shader_stage_flag_bits flag,
-        const std::uint32_t          offset,
-        const std::uint32_t          size,
-        const T&                     constant
+        pipeline_layout& layout, const shader_stage_flag_bits flag, const T& constant
     ) noexcept {
-        assert(offset % 4 == 0);
         vkCmdPushConstants(
-            &get(), &layout.get(), static_cast<VkShaderStageFlagBits>(flag), offset, size, &constant
+            &get(),
+            &layout.get(),
+            static_cast<VkShaderStageFlagBits>(flag),
+            0,
+            sizeof(constant),
+            &constant
         );
     }
 

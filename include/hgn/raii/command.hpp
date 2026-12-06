@@ -13,6 +13,13 @@ class allocator final {
   public:
     explicit allocator(raw::allocator& raw) noexcept : raw_{&raw, vmaDestroyAllocator} {}
 
+    allocator(const allocator&) noexcept                    = delete;
+    auto operator=(const allocator&) noexcept -> allocator& = delete;
+    allocator(allocator&&) noexcept                         = default;
+    auto operator=(allocator&&) & noexcept -> allocator&    = default;
+    auto operator=(allocator&&) && noexcept -> allocator&   = delete;
+    ~allocator() noexcept                                   = default;
+
     [[nodiscard]] auto get() noexcept -> raw::allocator& { return *raw_; }
 
     [[nodiscard]] operator raw::allocator&() noexcept { return get(); }
@@ -38,6 +45,13 @@ class command_pool final {
 
   public:
     command_pool(raw::command_pool& raw, raw::device& dev) noexcept : raw_{&raw, deleter{dev}} {}
+
+    command_pool(const command_pool&) noexcept                    = delete;
+    auto operator=(const command_pool&) noexcept -> command_pool& = delete;
+    command_pool(command_pool&&) noexcept                         = default;
+    auto operator=(command_pool&&) & noexcept -> command_pool&    = default;
+    auto operator=(command_pool&&) && noexcept -> command_pool&   = delete;
+    ~command_pool() noexcept                                      = default;
 
     [[nodiscard]] auto get() noexcept -> raw::command_pool& { return *raw_; }
 

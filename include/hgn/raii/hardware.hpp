@@ -17,6 +17,13 @@ class instance final {
   public:
     explicit instance(raw::instance& raw) noexcept : raw_{&raw} {}
 
+    instance(const instance&) noexcept                    = delete;
+    auto operator=(const instance&) noexcept -> instance& = delete;
+    instance(instance&&) noexcept                         = default;
+    auto operator=(instance&&) & noexcept -> instance&    = default;
+    auto operator=(instance&&) && noexcept -> instance&   = delete;
+    ~instance() noexcept                                  = default;
+
     [[nodiscard]] auto get() noexcept -> raw::instance& { return *raw_; }
 
     [[nodiscard]] operator raw::instance&() noexcept { return get(); }
@@ -42,6 +49,13 @@ class surface_khr final {
     surface_khr(raw::surface_khr& raw, raw::instance& instance) noexcept
         : raw_{&raw, deleter{instance}} {}
 
+    surface_khr(const surface_khr&) noexcept                    = delete;
+    auto operator=(const surface_khr&) noexcept -> surface_khr& = delete;
+    surface_khr(surface_khr&&) noexcept                         = default;
+    auto operator=(surface_khr&&) & noexcept -> surface_khr&    = default;
+    auto operator=(surface_khr&&) && noexcept -> surface_khr&   = delete;
+    ~surface_khr() noexcept                                     = default;
+
     [[nodiscard]] auto get() noexcept -> raw::surface_khr& { return *raw_; }
 
     [[nodiscard]] operator raw::surface_khr&() noexcept { return get(); }
@@ -58,6 +72,13 @@ class device final {
 
   public:
     explicit device(raw::device& raw) noexcept : raw_{&raw} {}
+
+    device(const device&) noexcept                    = delete;
+    auto operator=(const device&) noexcept -> device& = delete;
+    device(device&&) noexcept                         = default;
+    auto operator=(device&&) & noexcept -> device&    = default;
+    auto operator=(device&&) && noexcept -> device&   = delete;
+    ~device() noexcept                                = default;
 
     [[nodiscard]] auto get() noexcept -> raw::device& { return *raw_; }
 

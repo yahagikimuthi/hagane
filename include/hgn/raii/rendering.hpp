@@ -25,6 +25,13 @@ class pipeline_layout final {
     pipeline_layout(raw::pipeline_layout& raw, raw::device& dev) noexcept
         : raw_{&raw, deleter{dev}} {}
 
+    pipeline_layout(const pipeline_layout&) noexcept                    = delete;
+    auto operator=(const pipeline_layout&) noexcept -> pipeline_layout& = delete;
+    pipeline_layout(pipeline_layout&&) noexcept                         = default;
+    auto operator=(pipeline_layout&&) & noexcept -> pipeline_layout&    = default;
+    auto operator=(pipeline_layout&&) && noexcept -> pipeline_layout&   = delete;
+    ~pipeline_layout() noexcept                                         = default;
+
     [[nodiscard]] auto get() noexcept -> raw::pipeline_layout& { return *raw_; }
 
     [[nodiscard]] operator raw::pipeline_layout&() noexcept { return get(); }
@@ -48,6 +55,13 @@ class pipeline final {
 
   public:
     pipeline(raw::pipeline& raw, raw::device& dev) noexcept : raw_{&raw, deleter{dev}} {}
+
+    pipeline(const pipeline&) noexcept                    = delete;
+    auto operator=(const pipeline&) noexcept -> pipeline& = delete;
+    pipeline(pipeline&&) noexcept                         = default;
+    auto operator=(pipeline&&) & noexcept -> pipeline&    = default;
+    auto operator=(pipeline&&) && noexcept -> pipeline&   = delete;
+    ~pipeline() noexcept                                  = default;
 
     [[nodiscard]] auto get() noexcept -> raw::pipeline& { return *raw_; }
 
@@ -74,6 +88,13 @@ class shader_module final {
     shader_module(raw::shader_module& native, raw::device& dev) noexcept
         : raw_{&native, deleter{dev}} {}
 
+    shader_module(const shader_module&) noexcept                    = delete;
+    auto operator=(const shader_module&) noexcept -> shader_module& = delete;
+    shader_module(shader_module&&) noexcept                         = default;
+    auto operator=(shader_module&&) & noexcept -> shader_module&    = default;
+    auto operator=(shader_module&&) && noexcept -> shader_module&   = delete;
+    ~shader_module() noexcept                                       = default;
+
     [[nodiscard]] auto get() noexcept -> raw::shader_module& { return *raw_; }
 
     [[nodiscard]] operator raw::shader_module&() noexcept { return get(); }
@@ -98,6 +119,13 @@ class descriptor_set_layout final {
   public:
     descriptor_set_layout(raw::descriptor_set_layout& raw, raw::device& dev) noexcept
         : raw_{&raw, deleter{dev}} {}
+
+    descriptor_set_layout(const descriptor_set_layout&) noexcept                    = delete;
+    auto operator=(const descriptor_set_layout&) noexcept -> descriptor_set_layout& = delete;
+    descriptor_set_layout(descriptor_set_layout&&) noexcept                         = default;
+    auto operator=(descriptor_set_layout&&) & noexcept -> descriptor_set_layout&    = default;
+    auto operator=(descriptor_set_layout&&) && noexcept -> descriptor_set_layout&   = delete;
+    ~descriptor_set_layout() noexcept                                               = default;
 
     [[nodiscard]] auto get() noexcept -> raw::descriptor_set_layout& { return *raw_; }
 
@@ -125,6 +153,13 @@ class descriptor_pool final {
   public:
     descriptor_pool(raw::descriptor_pool& raw, raw::device& dev) noexcept
         : raw_{&raw, deleter{dev}} {}
+
+    descriptor_pool(const descriptor_pool&) noexcept                    = delete;
+    auto operator=(const descriptor_pool&) noexcept -> descriptor_pool& = delete;
+    descriptor_pool(descriptor_pool&&) noexcept                         = default;
+    auto operator=(descriptor_pool&&) & noexcept -> descriptor_pool&    = default;
+    auto operator=(descriptor_pool&&) && noexcept -> descriptor_pool&   = delete;
+    ~descriptor_pool() noexcept                                         = default;
 
     [[nodiscard]] auto get() noexcept -> raw::descriptor_pool& { return *raw_; }
 

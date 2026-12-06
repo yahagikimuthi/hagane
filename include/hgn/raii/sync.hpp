@@ -24,6 +24,13 @@ class semaphore final {
   public:
     semaphore(raw::semaphore& raw, raw::device& dev) noexcept : raw_{&raw, deleter{dev}} {}
 
+    semaphore(const semaphore&) noexcept                    = delete;
+    auto operator=(const semaphore&) noexcept -> semaphore& = delete;
+    semaphore(semaphore&&) noexcept                         = default;
+    auto operator=(semaphore&&) & noexcept -> semaphore&    = default;
+    auto operator=(semaphore&&) && noexcept -> semaphore&   = delete;
+    ~semaphore() noexcept                                   = default;
+
     [[nodiscard]] auto get() noexcept -> raw::semaphore& { return *raw_; }
 
     [[nodiscard]] operator raw::semaphore&() noexcept { return get(); }
@@ -47,6 +54,13 @@ class fence final {
 
   public:
     fence(raw::fence& raw, raw::device& dev) noexcept : raw_{&raw, deleter{dev}} {}
+
+    fence(const fence&) noexcept                    = delete;
+    auto operator=(const fence&) noexcept -> fence& = delete;
+    fence(fence&&) noexcept                         = default;
+    auto operator=(fence&&) & noexcept -> fence&    = default;
+    auto operator=(fence&&) && noexcept -> fence&   = delete;
+    ~fence() noexcept                               = default;
 
     [[nodiscard]] auto get() noexcept -> raw::fence& { return *raw_; }
 

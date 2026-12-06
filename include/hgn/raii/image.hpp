@@ -27,6 +27,13 @@ class swapchain_khr final {
   public:
     swapchain_khr(raw::swapchain_khr& raw, raw::device& dev) noexcept : raw_{&raw, deleter{dev}} {}
 
+    swapchain_khr(const swapchain_khr&) noexcept                    = delete;
+    auto operator=(const swapchain_khr&) noexcept -> swapchain_khr& = delete;
+    swapchain_khr(swapchain_khr&&) noexcept                         = default;
+    auto operator=(swapchain_khr&&) & noexcept -> swapchain_khr&    = default;
+    auto operator=(swapchain_khr&&) && noexcept -> swapchain_khr&   = delete;
+    ~swapchain_khr() noexcept                                       = default;
+
     [[nodiscard]] auto get() noexcept -> raw::swapchain_khr& { return *raw_; }
 
     [[nodiscard]] operator raw::swapchain_khr&() noexcept { return get(); }
@@ -58,6 +65,13 @@ class image final {
     image(raw::image& raw, raw::allocator& allocator, raw::allocation& alloc) noexcept
         : raw_{&raw, {allocator, alloc}} {}
 
+    image(const image&) noexcept                    = delete;
+    auto operator=(const image&) noexcept -> image& = delete;
+    image(image&&) noexcept                         = default;
+    auto operator=(image&&) & noexcept -> image&    = default;
+    auto operator=(image&&) && noexcept -> image&   = delete;
+    ~image() noexcept                               = default;
+
     [[nodiscard]] auto get() noexcept -> raw::image& { return *raw_; }
 
     [[nodiscard]] operator raw::image&() noexcept { return get(); }
@@ -82,6 +96,13 @@ class image_view final {
   public:
     image_view(raw::image_view& raw, raw::device& dev) noexcept : raw_{&raw, deleter{dev}} {}
 
+    image_view(const image_view&) noexcept                    = delete;
+    auto operator=(const image_view&) noexcept -> image_view& = delete;
+    image_view(image_view&&) noexcept                         = default;
+    auto operator=(image_view&&) & noexcept -> image_view&    = default;
+    auto operator=(image_view&&) && noexcept -> image_view&   = delete;
+    ~image_view() noexcept                                    = default;
+
     [[nodiscard]] auto get() noexcept -> raw::image_view& { return *raw_; }
 
     [[nodiscard]] operator raw::image_view&() noexcept { return get(); }
@@ -103,6 +124,13 @@ class sampler final {
 
   public:
     sampler(raw::sampler& raw, raw::device& dev) noexcept : raw_{&raw, deleter{dev}} {}
+
+    sampler(const sampler&) noexcept                    = delete;
+    auto operator=(const sampler&) noexcept -> sampler& = delete;
+    sampler(sampler&&) noexcept                         = default;
+    auto operator=(sampler&&) & noexcept -> sampler&    = default;
+    auto operator=(sampler&&) && noexcept -> sampler&   = delete;
+    ~sampler() noexcept                                 = default;
 
     [[nodiscard]] auto get() noexcept -> raw::sampler& { return *raw_; }
 

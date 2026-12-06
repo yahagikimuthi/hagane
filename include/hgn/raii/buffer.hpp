@@ -30,6 +30,13 @@ class buffer final {
     buffer(raw::buffer& native, raw::allocator& allocator, raw::allocation& alloc) noexcept
         : raw_{&native, {allocator, alloc}} {}
 
+    buffer(const buffer&) noexcept                    = delete;
+    auto operator=(const buffer&) noexcept -> buffer& = delete;
+    buffer(buffer&&) noexcept                         = default;
+    auto operator=(buffer&&) & noexcept -> buffer&    = default;
+    auto operator=(buffer&&) && noexcept -> buffer&   = delete;
+    ~buffer() noexcept                                = default;
+
     [[nodiscard]] auto get() noexcept -> raw::buffer& { return *raw_; }
 
     [[nodiscard]] operator raw::buffer&() noexcept { return get(); }

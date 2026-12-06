@@ -27,8 +27,8 @@ class buffer final {
     };
 
   public:
-    buffer(raw::buffer& native, raw::allocator& allocator, raw::allocation& alloc) noexcept
-        : raw_{&native, {allocator, alloc}} {}
+    buffer(raw::buffer& raw, raw::allocator& allocator, raw::allocation& alloc) noexcept
+        : raw_{&raw, {allocator, alloc}} {}
 
     buffer(const buffer&) noexcept                    = delete;
     auto operator=(const buffer&) noexcept -> buffer& = delete;

@@ -85,8 +85,7 @@ class shader_module final {
     };
 
   public:
-    shader_module(raw::shader_module& native, raw::device& dev) noexcept
-        : raw_{&native, deleter{dev}} {}
+    shader_module(raw::shader_module& raw, raw::device& dev) noexcept : raw_{&raw, deleter{dev}} {}
 
     shader_module(const shader_module&) noexcept                    = delete;
     auto operator=(const shader_module&) noexcept -> shader_module& = delete;

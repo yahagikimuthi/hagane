@@ -41,7 +41,11 @@ enum class result : std::int32_t {
                              : std::unexpected{static_cast<result>(res)};
 }
 
-enum class queue_flag_bits : std::int32_t { none = 0, graphics = VK_QUEUE_GRAPHICS_BIT };  // NOLINT
+enum class queue_flag_bits : std::int32_t {  // NOLINT
+    none     = 0,
+    graphics = VK_QUEUE_GRAPHICS_BIT,
+    compute  = VK_QUEUE_COMPUTE_BIT
+};
 
 [[nodiscard]] constexpr auto operator&(const queue_flag_bits a, const queue_flag_bits b) noexcept
     -> queue_flag_bits {
@@ -109,15 +113,17 @@ enum class image_usage_flag_bits : std::int32_t {  // NOLINT
 }
 
 enum class buffer_usage_flag_bits : std::int32_t {  // NOLINT
-    vertex       = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
-    index        = VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
-    uniform      = VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
-    transfer_src = VK_BUFFER_USAGE_TRANSFER_SRC_BIT
+    vertex         = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
+    index          = VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
+    uniform        = VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
+    transfer_src   = VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+    storage_buffer = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT
 };
 
 enum class shader_stage_flag_bits : std::int32_t {  // NOLINT
     vertex   = VK_SHADER_STAGE_VERTEX_BIT,
-    fragment = VK_SHADER_STAGE_FRAGMENT_BIT
+    fragment = VK_SHADER_STAGE_FRAGMENT_BIT,
+    compute  = VK_SHADER_STAGE_COMPUTE_BIT
 };
 
 [[nodiscard]] constexpr auto operator|(
@@ -128,7 +134,8 @@ enum class shader_stage_flag_bits : std::int32_t {  // NOLINT
 
 enum class descriptor_type : std::uint32_t {  // NOLINT
     uniform_buffer         = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
-    combined_image_sampler = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER
+    combined_image_sampler = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
+    storage_buffer         = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER
 };
 
 using extent2d = VkExtent2D;

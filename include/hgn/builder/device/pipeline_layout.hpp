@@ -26,11 +26,6 @@ class push_constant_adder final {
         return *this;
     }
 
-    auto offset(const std::uint32_t n) noexcept -> push_constant_adder& {
-        info_.offset = n;
-        return *this;
-    }
-
     auto size(const std::uint32_t n) noexcept -> push_constant_adder& {
         info_.size = n;
         return *this;

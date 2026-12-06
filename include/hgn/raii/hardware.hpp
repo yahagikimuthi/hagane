@@ -9,11 +9,6 @@
 
 namespace hgn::raii {
 class instance final {
-    class deleter final {
-      public:
-        void operator()(raw::instance* ptr) noexcept { vkDestroyInstance(ptr, nullptr); }
-    };
-
   public:
     explicit instance(raw::instance& raw) noexcept : raw_{&raw} {}
 
@@ -29,7 +24,10 @@ class instance final {
     [[nodiscard]] operator raw::instance&() noexcept { return get(); }
 
   private:
-    std::unique_ptr<raw::instance, deleter> raw_;
+    std::unique_ptr<raw::instance, decltype([](raw::instance* ptr) noexcept -> void {
+                        vkDestroyInstance(ptr, nullptr);
+                    })>
+        raw_;
 };
 
 class surface_khr final {
@@ -65,11 +63,6 @@ class surface_khr final {
 };
 
 class device final {
-    class deleter final {
-      public:
-        void operator()(raw::device* ptr) noexcept { vkDestroyDevice(ptr, nullptr); }
-    };
-
   public:
     explicit device(raw::device& raw) noexcept : raw_{&raw} {}
 
@@ -85,6 +78,9 @@ class device final {
     [[nodiscard]] operator raw::device&() noexcept { return get(); }
 
   private:
-    std::unique_ptr<raw::device, deleter> raw_;
+    std::unique_ptr<raw::device, decltype([](raw::device* ptr) noexcept -> void {
+                        vkDestroyDevice(ptr, nullptr);
+                    })>
+        raw_;
 };
 }  // namespace hgn::raii

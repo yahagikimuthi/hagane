@@ -15,6 +15,7 @@
 #include "hgn/builder/device/pipeline_layout.hpp"
 #include "hgn/builder/device/swapchain.hpp"
 #include "hgn/command.hpp"
+#include "hgn/compute.hpp"
 #include "hgn/descriptor_pool.hpp"
 #include "hgn/enums.hpp"
 #include "hgn/image.hpp"
@@ -108,6 +109,27 @@ class device final {
 
     [[nodiscard]] auto get_graphics_pipeline_creator() noexcept -> graphics_pipeline_creator {
         return graphics_pipeline_creator{get()};
+    }
+
+    [[nodiscard]] auto create_compute_pipeline(
+        pipeline_layout& layout, shader_module& compute_shader
+    ) noexcept -> std::expected<compute_pipeline, result> {
+        auto shader_info   = VkPipelineShaderStageCreateInfo{};  // NOLINT
+        shader_info.sType  = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+        shader_info.stage  = VK_SHADER_STAGE_COMPUTE_BIT;
+        shader_info.module = &compute_shader.get();
+        shader_info.pName  = "main";
+
+        auto info               = VkComputePipelineCreateInfo{};  // NOLINT
+        info.sType              = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO;
+        info.stage              = shader_info;
+        info.layout             = &layout.get();
+        info.basePipelineHandle = nullptr;
+        info.basePipelineIndex  = -1;
+
+        auto* raw = static_cast<raw::pipeline*>(nullptr);
+        return to_expected(vkCreateComputePipelines(&get(), nullptr, 1, &info, nullptr, &raw))
+            .transform([&]() noexcept -> compute_pipeline { return {*raw, get()}; });
     }
 
     [[nodiscard]] auto get_descriptor_set_layout_creator() noexcept

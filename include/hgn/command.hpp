@@ -10,6 +10,7 @@
 #include "hgn/buffer.hpp"
 #include "hgn/builder/command/barrier.hpp"
 #include "hgn/builder/command/begin_render.hpp"
+#include "hgn/compute.hpp"
 #include "hgn/descriptor.hpp"
 #include "hgn/enums.hpp"
 #include "hgn/raii/command.hpp"
@@ -40,6 +41,10 @@ class command_buffer final {
 
     void bind_pipeline(graphics_pipeline& pipe) noexcept {
         vkCmdBindPipeline(&get(), VK_PIPELINE_BIND_POINT_GRAPHICS, &pipe.get());
+    }
+
+    void bind_pipeline(compute_pipeline& pipe) noexcept {
+        vkCmdBindPipeline(&get(), VK_PIPELINE_BIND_POINT_COMPUTE, &pipe.get());
     }
 
     void bind_vertex_buffer(buffer& buffer) noexcept {

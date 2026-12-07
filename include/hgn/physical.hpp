@@ -43,7 +43,8 @@ class physical_device final {
                std::ranges::to<std::vector>();
     }
 
-    [[nodiscard]] auto create_device(const queue_family& family
+    [[nodiscard]] auto create_device(
+        const queue_family& family, bool use_rendering = false
     ) noexcept -> std::expected<device, result> {
         auto           device_queue   = VkDeviceQueueCreateInfo{};
         constexpr auto priority       = 1.f;
@@ -54,24 +55,27 @@ class physical_device final {
         // 優先順位(2つ作る場合はstd::array{1.f, 0.5f}.data()などを期待)
         device_queue.pQueuePriorities = &priority;
 
-        auto dynamic_rendering  = VkPhysicalDeviceDynamicRenderingFeatures{};
-        dynamic_rendering.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DYNAMIC_RENDERING_FEATURES;
-        dynamic_rendering.dynamicRendering = VK_TRUE;  // 使用する
-
+        auto info = VkDeviceCreateInfo{};
         auto features =
             VkPhysicalDeviceFeatures{};  // 物理デバイス機能(ゼロ初期化では何も指定しない)
+        auto dynamic_rendering = VkPhysicalDeviceDynamicRenderingFeatures{};
 
-        auto info                  = VkDeviceCreateInfo{};
-        info.sType                 = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
-        info.pNext                 = &dynamic_rendering;  // 動的レンダリング拡張の仕様
-        info.queueCreateInfoCount  = 1;                   // 実質キューファミリーの数
-        info.pQueueCreateInfos     = &device_queue;
-        info.pEnabledFeatures      = &features;
-        info.enabledExtensionCount = 1;
+        info.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
+        if (use_rendering) {
+            dynamic_rendering.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DYNAMIC_RENDERING_FEATURES;
+            dynamic_rendering.dynamicRendering = VK_TRUE;
+            info.pNext                         = &dynamic_rendering;
+        }
+        info.queueCreateInfoCount = 1;  // キューファミリーの数
+        info.pQueueCreateInfos    = &device_queue;
+        info.pEnabledFeatures     = &features;
 
         // 拡張機能名
-        constexpr auto* extension    = "VK_KHR_swapchain";
-        info.ppEnabledExtensionNames = &extension;
+        constexpr auto* extension = "VK_KHR_swapchain";
+        if (use_rendering) {
+            info.enabledExtensionCount   = 1;
+            info.ppEnabledExtensionNames = &extension;
+        }
 
         auto* raw = static_cast<raw::device*>(nullptr);
         return to_expected(vkCreateDevice(&get(), &info, nullptr, &raw))

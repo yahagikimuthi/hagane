@@ -158,7 +158,7 @@ class command_pool final {
   public:
     command_pool(raw::command_pool& raw, raw::device& dev) noexcept : raw_{raw, dev} {}
 
-    [[nodiscard]] auto create_buffer() noexcept -> std::expected<command_buffer, result> {
+    [[nodiscard]] auto get_buffer() noexcept -> std::expected<command_buffer, result> {
         auto info  = VkCommandBufferAllocateInfo{};
         info.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
 

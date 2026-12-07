@@ -142,5 +142,10 @@ enum class pipeline_stage_flag_bits : std::int32_t {  // NOLINT
     color_attachment_output = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT
 };
 
+enum class pipeline_bind_point : std::int32_t {  // NOLINT
+    graphics = VK_PIPELINE_BIND_POINT_GRAPHICS,
+    compute  = VK_PIPELINE_BIND_POINT_COMPUTE
+};
+
 using extent2d = VkExtent2D;
 }  // namespace hgn

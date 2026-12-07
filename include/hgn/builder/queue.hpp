@@ -84,6 +84,11 @@ class submitter final {
         return *this;
     }
 
+    auto wait_stage(const pipeline_stage_flag_bits stage) noexcept -> submitter& {
+        wait_stage_ = static_cast<VkPipelineStageFlagBits>(stage);
+        return *this;
+    }
+
     [[nodiscard]] auto submit(fence& fence) noexcept -> std::expected<void, result> {
         return submit(&fence.get());
     }
@@ -92,7 +97,7 @@ class submitter final {
 
   private:
     [[nodiscard]] auto submit(raw::fence* fence) noexcept -> std::expected<void, result> {
-        auto wait_stage = static_cast<std::uint32_t>(VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT);
+        auto wait_stage          = static_cast<std::uint32_t>(wait_stage_);
         info_.pWaitDstStageMask  = &wait_stage;
         auto* p_cmd_buffer       = static_cast<raw::command_buffer*>(nullptr);
         auto* p_wait_semaphore   = static_cast<raw::semaphore*>(nullptr);
@@ -121,6 +126,7 @@ class submitter final {
     std::optional<raw::command_buffer&> cmd_buffer_;
     std::optional<raw::semaphore&>      wait_;
     std::optional<raw::semaphore&>      signal_;
+    VkPipelineStageFlagBits             wait_stage_{};
     std::reference_wrapper<raw::queue>  queue_;
 };
 }  // namespace hgn

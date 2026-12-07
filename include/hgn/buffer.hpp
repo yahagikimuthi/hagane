@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <cstring>
 #include <span>
+#include <vector>
 
 #include <hgn/third_parties/vk_mem_alloc.h>
 #include <vulkan/vulkan.h>
@@ -25,14 +26,20 @@ class buffer final {
 
     [[nodiscard]] auto size() const noexcept -> std::uint64_t { return data_.size(); }
 
-    [[nodiscard]] auto span() const noexcept -> std::span<const std::byte> { return data_; }
-
     template <typename T>
     void cpy(const T& data) noexcept {
         cpy(std::as_bytes(std::span{data}));
     }
 
     void reset() noexcept { current_idx_ = 0; }
+
+    template <typename T>
+    [[nodiscard]] auto to() const noexcept -> std::vector<T> {
+        const auto n = data_.size() / sizeof(T);
+        auto       v = std::vector<T>(n);
+        std::memcpy(v.data(), data_.data(), sizeof(T) * n);
+        return v;
+    }
 
     [[nodiscard]] auto get() noexcept -> raw::buffer& { return raw_; }
 

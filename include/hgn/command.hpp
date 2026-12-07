@@ -144,6 +144,10 @@ class command_buffer final {
         vkCmdSetScissor(&get(), 0, 1, &scissor);
     }
 
+    void dispatch(const std::uint32_t x, const std::uint32_t y, const std::uint32_t z) noexcept {
+        vkCmdDispatch(&get(), x, y, z);
+    }
+
     [[nodiscard]] auto get() noexcept -> raw::command_buffer& { return raw_; }
 
   private:

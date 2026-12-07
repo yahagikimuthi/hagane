@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <ranges>
 #include <span>
 #include <vector>
 
@@ -28,7 +29,12 @@ class buffer final {
 
     template <typename T>
     void cpy(const T& data) noexcept {
-        cpy(std::as_bytes(std::span{data}));
+        cpy(std::as_bytes(std::span<const T>{data}));
+    }
+
+    template <std::ranges::contiguous_range R>
+    void cpy(const R& range) noexcept {
+        cpy(std::as_bytes(std::span<const std::ranges::range_value_t<R>>{range}));
     }
 
     void reset() noexcept { current_idx_ = 0; }

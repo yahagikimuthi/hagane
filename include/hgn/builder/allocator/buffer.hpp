@@ -58,7 +58,7 @@ class buffer_creator final {
                     *raw,
                     allocator_.get(),
                     *raw_allocation,
-                    static_cast<std::byte*>(alloc_info.pMappedData)
+                    {static_cast<std::byte*>(alloc_info.pMappedData), alloc_info.size}
                 };
             });
     }

@@ -57,10 +57,12 @@ class command_buffer final {
         vkCmdBindIndexBuffer(&get(), &buffer.get(), 0, VK_INDEX_TYPE_UINT32);
     }
 
-    void bind_descriptor_set(pipeline_layout& layout, descriptor_set& set) noexcept {
+    void bind_descriptor_set(
+        pipeline_layout& layout, descriptor_set& set, const pipeline_bind_point point
+    ) noexcept {
         auto* ptr = &set.get();
         vkCmdBindDescriptorSets(
-            &get(), VK_PIPELINE_BIND_POINT_GRAPHICS, &layout.get(), 0, 1, &ptr, 0, nullptr
+            &get(), static_cast<VkPipelineBindPoint>(point), &layout.get(), 0, 1, &ptr, 0, nullptr
         );
     }
 

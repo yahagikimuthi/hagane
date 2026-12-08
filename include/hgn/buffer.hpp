@@ -6,6 +6,7 @@
 #include <cstring>
 #include <ranges>
 #include <span>
+#include <type_traits>
 #include <vector>
 
 #include <hgn/third_parties/vk_mem_alloc.h>
@@ -40,11 +41,22 @@ class buffer final {
     void reset() noexcept { current_idx_ = 0; }
 
     template <typename T>
-    [[nodiscard]] auto to() const noexcept -> std::vector<T> {
-        const auto n = data_.size() / sizeof(T);
-        auto       v = std::vector<T>(n);
-        std::memcpy(v.data(), data_.data(), sizeof(T) * n);
-        return v;
+    [[nodiscard]] auto to() const noexcept -> T {
+        assert(not data_.empty());
+        auto* ptr = static_cast<std::remove_cvref_t<T*>>(nullptr);
+        std::memcpy(ptr, data_.data(), data_.size() / sizeof(T));
+        return *ptr;
+    }
+
+    template <std::ranges::range R>
+    [[nodiscard]] auto to() const noexcept -> R {
+        assert(not data_.empty());
+
+        using T = std::remove_cvref_t<std::ranges::range_value_t<R>>;
+        auto v  = std::vector<T>();
+        v.reserve(data_.size() / sizeof(T));
+        std::memcpy(v.data(), data_.data(), data_.size() / sizeof(T));
+        return v | std::ranges::to<R>();
     }
 
     [[nodiscard]] auto get() noexcept -> raw::buffer& { return raw_; }

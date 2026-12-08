@@ -41,7 +41,7 @@ class buffer final {
     void reset() noexcept { current_idx_ = 0; }
 
     template <typename T>
-    [[nodiscard]] auto to() const noexcept -> T {
+    [[nodiscard]] auto to() noexcept -> T {
         assert(not data_.empty());
         auto* ptr = static_cast<std::remove_cvref_t<T*>>(nullptr);
         std::memcpy(ptr, data_.data(), (data_.size() / sizeof(T)) * sizeof(T));
@@ -50,7 +50,7 @@ class buffer final {
 
     template <std::ranges::range R>
         requires std::is_default_constructible_v<std::ranges::range_value_t<R>>
-    [[nodiscard]] auto to() const noexcept -> R {
+    [[nodiscard]] auto to() noexcept -> R {
         assert(not data_.empty());
 
         using T          = std::remove_cvref_t<std::ranges::range_value_t<R>>;

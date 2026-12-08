@@ -53,8 +53,7 @@ class buffer final {
         assert(not data_.empty());
 
         using T = std::remove_cvref_t<std::ranges::range_value_t<R>>;
-        auto v  = std::vector<T>();
-        v.reserve(data_.size() / sizeof(T));
+        auto v  = std::vector<T>(data_.size() / sizeof(T));
         std::memcpy(v.data(), data_.data(), data_.size() / sizeof(T));
         return v | std::ranges::to<R>();
     }

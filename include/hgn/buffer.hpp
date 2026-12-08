@@ -49,13 +49,15 @@ class buffer final {
     }
 
     template <std::ranges::range R>
+        requires std::is_default_constructible_v<std::ranges::range_value_t<R>>
     [[nodiscard]] auto to() const noexcept -> R {
         assert(not data_.empty());
 
-        using T = std::remove_cvref_t<std::ranges::range_value_t<R>>;
-        auto v  = std::vector<T>{};
-        v.reserve(data_.size() / sizeof(T));
-        std::memcpy(v.data(), data_.data(), (data_.size() / sizeof(T)) * sizeof(T));
+        using T          = std::remove_cvref_t<std::ranges::range_value_t<R>>;
+        const auto count = data_.size() / sizeof(T);
+        auto       v     = std::vector<T>(count);
+
+        std::memcpy(v.data(), data_.data(), count * sizeof(T));
         return v | std::ranges::to<R>();
     }
 

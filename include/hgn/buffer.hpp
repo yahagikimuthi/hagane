@@ -61,8 +61,6 @@ class buffer final {
         return v | std::ranges::to<R>();
     }
 
-    [[nodiscard]] auto data() noexcept -> std::span<std::byte> { return data_; }
-
     [[nodiscard]] auto get() noexcept -> raw::buffer& { return raw_; }
 
   private:

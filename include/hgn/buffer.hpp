@@ -7,6 +7,7 @@
 #include <ranges>
 #include <span>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 #include <hgn/third_parties/vk_mem_alloc.h>
@@ -48,7 +49,7 @@ class buffer final {
         return *ptr;
     }
 
-    template <std::ranges::range R>
+    template <std::ranges::input_range R>
         requires std::is_default_constructible_v<std::ranges::range_value_t<R>>
     [[nodiscard]] auto to() noexcept -> R {
         assert(not data_.empty());
@@ -58,7 +59,7 @@ class buffer final {
         auto       v     = std::vector<T>(count);
 
         std::memcpy(v.data(), data_.data(), count * sizeof(T));
-        return v | std::ranges::to<R>();
+        return std::move(v) | std::ranges::to<R>();
     }
 
     [[nodiscard]] auto get() noexcept -> raw::buffer& { return raw_; }

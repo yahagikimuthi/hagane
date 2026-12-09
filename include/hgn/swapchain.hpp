@@ -67,7 +67,7 @@ class swapchain_khr final {
 
     [[nodiscard]] auto height() const noexcept -> std::uint32_t { return height_; }
 
-    [[nodiscard]] auto get() noexcept -> VkSwapchainKHR_T& { return raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::swapchain_khr& { return raw_; }
 
   private:
     raii::swapchain_khr raw_;

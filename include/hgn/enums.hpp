@@ -120,6 +120,12 @@ enum class buffer_usage_flag_bits : std::int32_t {  // NOLINT
     storage_buffer = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT
 };
 
+[[nodiscard]] constexpr auto operator|(
+    const buffer_usage_flag_bits a, const buffer_usage_flag_bits b
+) noexcept -> buffer_usage_flag_bits {
+    return detail::bit_or(a, b);
+}
+
 enum class shader_stage_flag_bits : std::int32_t {  // NOLINT
     vertex   = VK_SHADER_STAGE_VERTEX_BIT,
     fragment = VK_SHADER_STAGE_FRAGMENT_BIT,

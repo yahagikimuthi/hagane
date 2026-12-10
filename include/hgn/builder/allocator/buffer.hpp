@@ -19,7 +19,7 @@ class buffer_creator final {
     }
 
     auto flags(const allocation_create_flag_bits flag) noexcept -> buffer_creator& {
-        flag_ = static_cast<VmaAllocationCreateFlagBits>(flag);
+        alloc_creation_.flags = static_cast<VmaAllocationCreateFlagBits>(flag);
         return *this;
     }
 
@@ -33,26 +33,19 @@ class buffer_creator final {
         return *this;
     }
 
-    [[nodiscard]] auto create() noexcept -> std::expected<buffer, result> {
-        const auto alloc_create_info = VmaAllocationCreateInfo{
-            .flags          = flag_,
-            .usage          = VMA_MEMORY_USAGE_AUTO,
-            .requiredFlags  = 0,
-            .preferredFlags = 0,
-            .memoryTypeBits = 0,
-            .pool           = nullptr,
-            .pUserData      = nullptr,
-            .priority       = 0,
-            .minAlignment   = 0
-        };
+    auto memory_usage(const memory_usage usage) noexcept -> buffer_creator& {
+        alloc_creation_.usage = static_cast<VmaMemoryUsage>(usage);
+        return *this;
+    }
 
+    [[nodiscard]] auto create() noexcept -> std::expected<buffer, result> {
         auto* raw            = static_cast<raw::buffer*>(nullptr);
         auto* raw_allocation = static_cast<raw::allocation*>(nullptr);
         auto  alloc_info     = VmaAllocationInfo{};
         return to_expected(vmaCreateBuffer(
                                &allocator_.get(),
                                &info_,
-                               &alloc_create_info,
+                               &alloc_creation_,
                                &raw,
                                &raw_allocation,
                                &alloc_info
@@ -69,7 +62,7 @@ class buffer_creator final {
 
   private:
     VkBufferCreateInfo                     info_{};
-    VmaAllocationCreateFlagBits            flag_{};  // NOLINT
+    VmaAllocationCreateInfo                alloc_creation_{};
     std::reference_wrapper<raw::allocator> allocator_;
 };
 }  // namespace hgn

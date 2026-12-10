@@ -7,6 +7,8 @@
 
 #include <vulkan/vulkan.h>
 
+#include "third_parties/vk_mem_alloc.h"
+
 namespace hgn::detail {
 template <typename T>
     requires std::is_scoped_enum_v<T>
@@ -123,6 +125,18 @@ enum class buffer_usage_flag_bits : std::int32_t {  // NOLINT
 [[nodiscard]] constexpr auto operator|(
     const buffer_usage_flag_bits a, const buffer_usage_flag_bits b
 ) noexcept -> buffer_usage_flag_bits {
+    return detail::bit_or(a, b);
+}
+
+enum class allocation_create_flag_bits : std::int32_t {  // NOLINT
+    none                             = 0,
+    host_access_sequential_write_bit = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT,
+    mapped_bit                       = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT
+};
+
+[[nodiscard]] constexpr auto operator|(
+    const allocation_create_flag_bits a, const allocation_create_flag_bits b
+) noexcept -> allocation_create_flag_bits {
     return detail::bit_or(a, b);
 }
 

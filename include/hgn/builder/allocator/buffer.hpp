@@ -18,6 +18,11 @@ class buffer_creator final {
         info_.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
     }
 
+    auto flags(const allocation_create_flag_bits flag) noexcept -> buffer_creator& {
+        flag_ = static_cast<VmaAllocationCreateFlagBits>(flag);
+        return *this;
+    }
+
     auto size(const std::uint64_t size) noexcept -> buffer_creator& {
         info_.size = size;
         return *this;
@@ -30,8 +35,7 @@ class buffer_creator final {
 
     [[nodiscard]] auto create() noexcept -> std::expected<buffer, result> {
         const auto alloc_create_info = VmaAllocationCreateInfo{
-            .flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT |
-                     VMA_ALLOCATION_CREATE_MAPPED_BIT,
+            .flags          = flag_,
             .usage          = VMA_MEMORY_USAGE_AUTO,
             .requiredFlags  = 0,
             .preferredFlags = 0,
@@ -65,6 +69,7 @@ class buffer_creator final {
 
   private:
     VkBufferCreateInfo                     info_{};
+    VmaAllocationCreateFlagBits            flag_{};  // NOLINT
     std::reference_wrapper<raw::allocator> allocator_;
 };
 }  // namespace hgn

@@ -67,7 +67,7 @@ class command_buffer final {
     }
 
     void cpy_buffer_to_image(
-        hgn::buffer& buffer, hgn::image& image, std::uint32_t width, std::uint32_t height
+        buffer& buffer, image& image, std::uint32_t width, std::uint32_t height
     ) noexcept {
         auto region                        = VkBufferImageCopy{};
         region.bufferOffset                = 0;
@@ -82,6 +82,13 @@ class command_buffer final {
         vkCmdCopyBufferToImage(
             &get(), &buffer.get(), &image.get(), VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region
         );
+    }
+
+    void cpy_buffer(buffer& from, buffer& to) noexcept {
+        auto region = VkBufferCopy{};
+        region.size = from.size();
+
+        vkCmdCopyBuffer(&get(), &from.get(), &to.get(), 1, &region);
     }
 
     // TODO コンセプトを考える

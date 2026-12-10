@@ -140,6 +140,12 @@ enum class allocation_create_flag_bits : std::int32_t {  // NOLINT
     return detail::bit_or(a, b);
 }
 
+enum class memory_usage : std::int32_t {  // NOLINT
+    automatic          = VMA_MEMORY_USAGE_AUTO,
+    auto_prefer_device = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
+    auto_prefer_host   = VMA_MEMORY_USAGE_AUTO_PREFER_HOST
+};
+
 enum class shader_stage_flag_bits : std::int32_t {  // NOLINT
     vertex   = VK_SHADER_STAGE_VERTEX_BIT,
     fragment = VK_SHADER_STAGE_FRAGMENT_BIT,

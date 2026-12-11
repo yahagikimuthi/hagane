@@ -10,9 +10,9 @@
 #include "hgn/raw/raw.hpp"
 
 namespace hgn {
-class image_memory_barrier_executor final {
+class image_barrier_executor final {
   public:
-    explicit image_memory_barrier_executor(raw::command_buffer& buffer) noexcept
+    explicit image_barrier_executor(raw::command_buffer& buffer) noexcept
         : buffer_{std::ref(buffer)} {
         info_.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
 
@@ -31,19 +31,18 @@ class image_memory_barrier_executor final {
     }
 
     auto layout(const image_layout olds, const image_layout news) noexcept
-        -> image_memory_barrier_executor& {
+        -> image_barrier_executor& {
         info_.oldLayout = static_cast<VkImageLayout>(olds);
         info_.newLayout = static_cast<VkImageLayout>(news);
         return *this;
     }
 
-    auto aspect_mask(const image_aspect_flag_bits aspect
-    ) noexcept -> image_memory_barrier_executor& {
+    auto aspect_mask(const image_aspect_flag_bits aspect) noexcept -> image_barrier_executor& {
         info_.subresourceRange.aspectMask = static_cast<VkImageAspectFlagBits>(aspect);
         return *this;
     }
 
-    auto image(borrowed_image img) noexcept -> image_memory_barrier_executor& {
+    auto image(borrowed_image img) noexcept -> image_barrier_executor& {
         info_.image = &img.get();
         return *this;
     }

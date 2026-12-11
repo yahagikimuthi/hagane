@@ -129,9 +129,9 @@ enum class buffer_usage_flag_bits : std::int32_t {  // NOLINT
 }
 
 enum class allocation_create_flag_bits : std::int32_t {  // NOLINT
-    none                             = 0,
-    host_access_sequential_write_bit = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT,
-    mapped_bit                       = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT
+    none                         = 0,
+    host_access_sequential_write = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT,
+    mapped                       = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT
 };
 
 [[nodiscard]] constexpr auto operator|(
@@ -165,7 +165,9 @@ enum class descriptor_type : std::int32_t {  // NOLINT
 };
 
 enum class pipeline_stage_flag_bits : std::int32_t {  // NOLINT
-    color_attachment_output = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT
+    color_attachment_output = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
+    compute_shader          = VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+    vertex_input            = VK_PIPELINE_STAGE_VERTEX_INPUT_BIT
 };
 
 enum class pipeline_bind_point : std::int32_t {  // NOLINT

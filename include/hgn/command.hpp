@@ -31,9 +31,8 @@ class command_buffer final {
         return to_expected(vkBeginCommandBuffer(&get(), &info));
     }
 
-    [[nodiscard]] auto get_image_memory_barrier_executor() noexcept
-        -> image_memory_barrier_executor {
-        return image_memory_barrier_executor{get()};
+    [[nodiscard]] auto get_image_barrier_executor() noexcept -> image_barrier_executor {
+        return image_barrier_executor{get()};
     }
 
     [[nodiscard]] auto get_begin_renderer() noexcept -> begin_renderer {

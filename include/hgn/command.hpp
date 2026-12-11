@@ -9,7 +9,6 @@
 
 #include "hgn/buffer.hpp"
 #include "hgn/builder/command/begin_render.hpp"
-#include "hgn/builder/command/buffer_barrier.hpp"
 #include "hgn/builder/command/image_barrier.hpp"
 #include "hgn/compute.hpp"
 #include "hgn/descriptor.hpp"
@@ -33,6 +32,32 @@ class command_buffer final {
 
     [[nodiscard]] auto get_image_barrier_executor() noexcept -> image_barrier_executor {
         return image_barrier_executor{get()};
+    }
+
+    void barrier_buffer(
+        buffer& buffer, const pipeline_stage_flag_bits src, const pipeline_stage_flag_bits dest
+    ) noexcept {
+        auto barrier                = VkBufferMemoryBarrier{};
+        barrier.sType               = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;
+        barrier.srcAccessMask       = VK_ACCESS_SHADER_READ_BIT;
+        barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+        barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+        barrier.buffer              = &buffer.get();
+        barrier.offset              = 0;
+        barrier.size                = VK_WHOLE_SIZE;
+
+        vkCmdPipelineBarrier(
+            &get(),
+            static_cast<VkPipelineStageFlagBits>(src),
+            static_cast<VkPipelineStageFlagBits>(dest),
+            0,
+            0,
+            nullptr,
+            1,
+            &barrier,
+            0,
+            nullptr
+        );
     }
 
     [[nodiscard]] auto get_begin_renderer() noexcept -> begin_renderer {

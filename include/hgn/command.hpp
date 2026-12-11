@@ -8,8 +8,9 @@
 #include <vulkan/vulkan.h>
 
 #include "hgn/buffer.hpp"
-#include "hgn/builder/command/barrier.hpp"
 #include "hgn/builder/command/begin_render.hpp"
+#include "hgn/builder/command/buffer_barrier.hpp"
+#include "hgn/builder/command/image_barrier.hpp"
 #include "hgn/compute.hpp"
 #include "hgn/descriptor.hpp"
 #include "hgn/enums.hpp"

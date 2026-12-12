@@ -25,7 +25,7 @@ class swapchain_khr final {
         const std::uint32_t height,
         const format        fmt
     ) noexcept
-        : raw_{raw, dev}, width_{width}, height_{height}, image_format_{fmt} {}
+        : raw_{raw, dev}, extent_{.width = width, .height = height}, image_format_{fmt} {}
 
     [[nodiscard]] auto get_images() noexcept -> std::expected<std::vector<borrowed_image>, result> {
         auto count = std::uint32_t{};
@@ -63,16 +63,17 @@ class swapchain_khr final {
 
     [[nodiscard]] auto image_format() const noexcept -> format { return image_format_; }
 
-    [[nodiscard]] auto width() const noexcept -> std::uint32_t { return width_; }
+    [[nodiscard]] auto extent() const noexcept -> extent2d { return extent_; }
 
-    [[nodiscard]] auto height() const noexcept -> std::uint32_t { return height_; }
+    [[nodiscard]] auto width() const noexcept -> std::uint32_t { return extent_.width; }
+
+    [[nodiscard]] auto height() const noexcept -> std::uint32_t { return extent_.height; }
 
     [[nodiscard]] auto get() noexcept -> raw::swapchain_khr& { return raw_; }
 
   private:
     raii::swapchain_khr raw_;
-    std::uint32_t       width_;
-    std::uint32_t       height_;
+    extent2d            extent_;
     format              image_format_;
 };
 }  // namespace hgn

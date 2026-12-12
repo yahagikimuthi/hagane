@@ -68,6 +68,10 @@ class swapchain_khr_creator final {
         return *this;
     }
 
+    auto extent(const extent2d e) noexcept -> swapchain_khr_creator& {
+        return extent(e.width, e.height);
+    }
+
     auto surface_format(const format fmt, const color_space_khr color_space) noexcept
         -> swapchain_khr_creator& {
         auto formats = get_formats();

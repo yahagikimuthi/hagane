@@ -175,29 +175,10 @@ class command_buffer final {
         vkCmdSetScissor(&get(), 0, 1, &scissor);
     }
 
-    void set_viewport(const float width, const float height) noexcept {
-        auto vp     = VkViewport{};
-        vp.y        = height;
-        vp.width    = width;
-        vp.height   = -height;
-        vp.minDepth = 0;
-        vp.maxDepth = 1;
-
-        vkCmdSetViewport(&get(), 0, 1, &vp);
-    }
-
     void end_rendering() noexcept { vkCmdEndRendering(&get()); }
 
     [[nodiscard]] auto end() noexcept -> std::expected<void, result> {
         return to_expected(vkEndCommandBuffer(&get()));
-    }
-
-    void set_scissor(const std::uint32_t width, const std::uint32_t height) noexcept {
-        auto scissor   = VkRect2D{};
-        scissor.offset = {.x = 0, .y = 0};
-        scissor.extent = {.width = width, .height = height};
-
-        vkCmdSetScissor(&get(), 0, 1, &scissor);
     }
 
     void dispatch(const std::uint32_t x, const std::uint32_t y, const std::uint32_t z) noexcept {

@@ -49,9 +49,14 @@ enum class queue_flag_bits : std::int32_t {  // NOLINT
     compute  = VK_QUEUE_COMPUTE_BIT
 };
 
-[[nodiscard]] constexpr auto operator&(const queue_flag_bits a, const queue_flag_bits b) noexcept
+[[nodiscard]] constexpr auto operator|(const queue_flag_bits a, const queue_flag_bits b) noexcept
     -> queue_flag_bits {
     return detail::bit_or(a, b);
+}
+
+[[nodiscard]] constexpr auto operator&(const queue_flag_bits a, const queue_flag_bits b) noexcept
+    -> queue_flag_bits {
+    return detail::bit_and(a, b);
 }
 
 enum class surface_transform_flag_bits_khr : std::int32_t {};

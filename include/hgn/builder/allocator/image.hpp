@@ -31,6 +31,8 @@ class image_creator final {
         return *this;
     }
 
+    auto extent(const extent2d e) noexcept -> image_creator& { return extent(e.width, e.height); }
+
     auto format(const format fmt) noexcept -> image_creator& {
         info_.format = static_cast<VkFormat>(fmt);
         return *this;

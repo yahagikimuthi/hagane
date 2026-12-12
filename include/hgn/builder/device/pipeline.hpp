@@ -96,16 +96,16 @@ class graphics_pipeline_creator final {
         rendering_.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
     }
 
-    auto vertex_binding(const std::uint32_t stride) noexcept -> graphics_pipeline_creator& {
+    auto struct_size(const std::uint32_t stride) noexcept -> graphics_pipeline_creator& {
         vertex_binding_.stride = stride;
         return *this;
     }
 
-    auto get_vertex_attribute_pusher() noexcept -> vertex_attribute_pusher {
+    auto get_attribute_pusher() noexcept -> vertex_attribute_pusher {
         return vertex_attribute_pusher{*this, vertex_attributes_};
     }
 
-    auto color_attachment(const format fmt) noexcept -> graphics_pipeline_creator& {
+    auto color_format(const format fmt) noexcept -> graphics_pipeline_creator& {
         color_attachment_ = static_cast<VkFormat>(fmt);
         return *this;
     }
@@ -126,7 +126,7 @@ class graphics_pipeline_creator final {
         return *this;
     }
 
-    auto depth_attachment(const format fmt) noexcept -> graphics_pipeline_creator& {
+    auto depth_format(const format fmt) noexcept -> graphics_pipeline_creator& {
         rendering_.depthAttachmentFormat = static_cast<VkFormat>(fmt);
         return *this;
     }

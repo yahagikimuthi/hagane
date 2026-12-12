@@ -158,6 +158,23 @@ class command_buffer final {
         );
     }
 
+    void set_extent(const extent2d extent) noexcept {
+        auto vp     = VkViewport{};
+        vp.y        = static_cast<float>(extent.height);
+        vp.width    = static_cast<float>(extent.width);
+        vp.height   = -static_cast<float>(extent.height);
+        vp.minDepth = 0;
+        vp.maxDepth = 1;
+
+        vkCmdSetViewport(&get(), 0, 1, &vp);
+
+        auto scissor   = VkRect2D{};
+        scissor.offset = {.x = 0, .y = 0};
+        scissor.extent = extent;
+
+        vkCmdSetScissor(&get(), 0, 1, &scissor);
+    }
+
     void set_viewport(const float width, const float height) noexcept {
         auto vp     = VkViewport{};
         vp.y        = height;

@@ -146,9 +146,9 @@ enum class allocation_create_flag_bits : std::int32_t {  // NOLINT
 }
 
 enum class memory_usage : std::int32_t {  // NOLINT
-    automatic          = VMA_MEMORY_USAGE_AUTO,
-    auto_prefer_device = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
-    auto_prefer_host   = VMA_MEMORY_USAGE_AUTO_PREFER_HOST
+    none   = VMA_MEMORY_USAGE_AUTO,
+    device = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
+    host   = VMA_MEMORY_USAGE_AUTO_PREFER_HOST
 };
 
 enum class shader_stage_flag_bits : std::int32_t {  // NOLINT

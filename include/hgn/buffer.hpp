@@ -7,7 +7,6 @@
 #include <ranges>
 #include <span>
 #include <type_traits>
-#include <utility>
 #include <vector>
 
 #include <hgn/third_parties/vk_mem_alloc.h>

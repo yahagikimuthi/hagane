@@ -68,6 +68,7 @@ class buffer final {
   private:
     void cpy(const std::span<const std::byte> data) noexcept {
         assert(ptr_ != nullptr);
+        assert(not data.empty());
         std::memcpy(current_, data.data(), data.size());
         current_ += data.size();
     }

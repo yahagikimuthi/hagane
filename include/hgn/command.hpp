@@ -116,8 +116,6 @@ class command_buffer final {
         vkCmdCopyBuffer(&get(), &from.get(), &to.get(), 1, &region);
     }
 
-    // TODO コンセプトを考える
-    //  クラスか算術型であることが望ましい
     template <typename T>
     void push_constants(
         pipeline_layout& layout, const shader_stage_flag_bits flag, const T& constant

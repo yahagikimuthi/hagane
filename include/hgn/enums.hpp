@@ -136,7 +136,7 @@ enum class buffer_usage_flag_bits : std::int32_t {  // NOLINT
 enum class allocation_create_flag_bits : std::int32_t {  // NOLINT
     none                         = 0,
     host_access_sequential_write = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT,
-    mapped                       = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT
+    mapped                       = VMA_ALLOCATION_CREATE_MAPPED_BIT
 };
 
 [[nodiscard]] constexpr auto operator|(

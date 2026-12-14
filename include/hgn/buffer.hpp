@@ -28,6 +28,8 @@ class buffer final {
     ) noexcept
         : raw_{raw, allocator, alloc}, ptr_{ptr}, size_{size} {}
 
+    [[nodiscard]] auto size() const noexcept -> std::uint64_t { return size_; }
+
     template <typename T>
     void cpy(const T& data) noexcept {
         cpy(std::as_bytes(std::span<const T>{data}));

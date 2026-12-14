@@ -72,6 +72,9 @@ class buffer final {
         current_ += data.size();
     }
 
+    // std::spanを用いることも検討しましたが、リリースビルドでは構築時に
+    // [ptr, ptr + count]の範囲がダングリングで無い、というアサーションに引っかかるので
+    // 生ポインタを用いいるものとします。
     raii::buffer  raw_;
     std::byte*    ptr_;
     std::byte*    current_{ptr_};

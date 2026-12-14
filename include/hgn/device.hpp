@@ -4,19 +4,18 @@
 #include <cstdint>
 #include <expected>
 #include <functional>
-#include <ranges>
 #include <span>
 
 #include <vulkan/vulkan.h>
 
 #include "hgn/builder/device/descriptor.hpp"
+#include "hgn/builder/device/descriptor_pool.hpp"
 #include "hgn/builder/device/image_view.hpp"
 #include "hgn/builder/device/pipeline.hpp"
 #include "hgn/builder/device/pipeline_layout.hpp"
 #include "hgn/builder/device/swapchain.hpp"
 #include "hgn/command.hpp"
 #include "hgn/compute.hpp"
-#include "hgn/descriptor_pool.hpp"
 #include "hgn/enums.hpp"
 #include "hgn/image.hpp"
 #include "hgn/queue.hpp"
@@ -137,24 +136,8 @@ class device final {
         return descriptor_set_layout_creator{get()};
     }
 
-    [[nodiscard]] auto create_descriptor_pool(const std::span<const descriptor_type> types
-    ) noexcept -> std::expected<descriptor_pool, result> {
-        auto sizes = std::vector<VkDescriptorPoolSize>(types.size());
-
-        for (auto [size, type] : std::views::zip(sizes, types)) {
-            size.type            = static_cast<VkDescriptorType>(type);
-            size.descriptorCount = 1;
-        }
-
-        auto info          = VkDescriptorPoolCreateInfo{};
-        info.sType         = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
-        info.poolSizeCount = static_cast<std::uint32_t>(sizes.size());
-        info.pPoolSizes    = sizes.data();
-        info.maxSets       = 1;
-
-        auto* raw = static_cast<raw::descriptor_pool*>(nullptr);
-        return to_expected(vkCreateDescriptorPool(&get(), &info, nullptr, &raw))
-            .transform([&]() noexcept -> descriptor_pool { return descriptor_pool{*raw, get()}; });
+    [[nodiscard]] auto get_descriptor_pool_creator() noexcept -> descriptor_pool_creator {
+        return descriptor_pool_creator{get()};
     }
 
     [[nodiscard]] auto create_sampler() noexcept -> std::expected<sampler, result> {

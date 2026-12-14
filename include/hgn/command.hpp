@@ -137,12 +137,6 @@ class command_buffer final {
     }
 
     void draw_indexed(
-        const std::uint32_t index_count, const std::uint32_t instance_count
-    ) noexcept {
-        draw_indexed(index_count, instance_count, 0, 0);
-    }
-
-    void draw_indexed(
         const std::uint32_t index_count,
         const std::uint32_t instance_count,
         const std::uint32_t first_index,

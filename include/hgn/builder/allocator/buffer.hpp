@@ -51,14 +51,12 @@ class buffer_creator final {
                                &alloc_info
                            ))
             .transform([&]() noexcept -> buffer {
-                auto zero_block = std::vector<std::byte>(alloc_info.size);
-                std::memcpy(alloc_info.pMappedData, zero_block.data(), alloc_info.size);
-
-                return buffer{
+                return {
                     *raw,
                     allocator_.get(),
                     *raw_allocation,
-                    {static_cast<std::byte*>(alloc_info.pMappedData), alloc_info.size}
+                    static_cast<std::byte*>(alloc_info.pMappedData),
+                    alloc_info.size
                 };
             });
     }

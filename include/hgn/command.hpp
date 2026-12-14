@@ -140,7 +140,8 @@ class command_buffer final {
         const std::uint32_t index_count,
         const std::uint32_t instance_count,
         const std::uint32_t first_index,
-        const std::uint32_t vertex_offset
+        const std::uint32_t vertex_offset,
+        const std::uint32_t first_instance
     ) noexcept {
         vkCmdDrawIndexed(
             &get(),
@@ -148,7 +149,7 @@ class command_buffer final {
             instance_count,
             first_index,
             static_cast<std::int32_t>(vertex_offset),
-            0
+            first_instance
         );
     }
 

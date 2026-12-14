@@ -48,6 +48,8 @@ class begin_renderer final {
         return *this;
     }
 
+    auto extent(const extent2d e) noexcept -> begin_renderer& { return extent(e.width, e.height); }
+
     auto depth_image_view(image_view& view) noexcept -> begin_renderer& {
         depth_attachment_.imageView = &view.get();
         return *this;

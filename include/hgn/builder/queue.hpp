@@ -25,8 +25,8 @@ class present_executor final {
         return *this;
     }
 
-    [[nodiscard]] auto wait_semaphore(semaphore& semapho) noexcept -> present_executor& {
-        wait_semaphore_ = semapho.get();
+    [[nodiscard]] auto wait_semaphore(semaphore& semaphore) noexcept -> present_executor& {
+        wait_semaphore_ = semaphore.get();
         return *this;
     }
 
@@ -37,7 +37,7 @@ class present_executor final {
 
     [[nodiscard]] auto present() noexcept -> std::expected<void, result> {
         auto* p_swapchain = static_cast<raw::swapchain_khr*>(nullptr);
-        auto* p_semapho   = static_cast<raw::semaphore*>(nullptr);
+        auto* p_semaphore = static_cast<raw::semaphore*>(nullptr);
 
         if (swapchain_) {
             p_swapchain          = &*swapchain_;
@@ -45,8 +45,8 @@ class present_executor final {
             info_.swapchainCount = 1;
         }
         if (wait_semaphore_) {
-            p_semapho                = &*wait_semaphore_;
-            info_.pWaitSemaphores    = &p_semapho;
+            p_semaphore              = &*wait_semaphore_;
+            info_.pWaitSemaphores    = &p_semaphore;
             info_.waitSemaphoreCount = 1;
         }
 

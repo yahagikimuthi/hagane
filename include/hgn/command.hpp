@@ -130,8 +130,13 @@ class command_buffer final {
         );
     }
 
-    void draw(const std::uint32_t vertex_count, const std::uint32_t instance_count) noexcept {
-        vkCmdDraw(&get(), vertex_count, instance_count, 0, 1);
+    void draw(
+        const std::uint32_t vertex_count,
+        const std::uint32_t instance_count,
+        const std::uint32_t vertex_offset,
+        const std::uint32_t first_instance = 0
+    ) noexcept {
+        vkCmdDraw(&get(), vertex_count, instance_count, vertex_offset, first_instance);
     }
 
     void draw_indexed(
@@ -139,7 +144,7 @@ class command_buffer final {
         const std::uint32_t instance_count,
         const std::uint32_t first_index,
         const std::uint32_t vertex_offset,
-        const std::uint32_t first_instance
+        const std::uint32_t first_instance = 0
     ) noexcept {
         vkCmdDrawIndexed(
             &get(),

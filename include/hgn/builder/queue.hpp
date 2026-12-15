@@ -25,7 +25,7 @@ class present_executor final {
         return *this;
     }
 
-    [[nodiscard]] auto semaphore(semaphore& semapho) noexcept -> present_executor& {
+    [[nodiscard]] auto wait_semaphore(semaphore& semapho) noexcept -> present_executor& {
         semapho_ = semapho.get();
         return *this;
     }

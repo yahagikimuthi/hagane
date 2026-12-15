@@ -26,7 +26,7 @@ class present_executor final {
     }
 
     [[nodiscard]] auto wait_semaphore(semaphore& semapho) noexcept -> present_executor& {
-        semapho_ = semapho.get();
+        wait_semaphore_ = semapho.get();
         return *this;
     }
 
@@ -44,8 +44,8 @@ class present_executor final {
             info_.pSwapchains    = &p_swapchain;
             info_.swapchainCount = 1;
         }
-        if (semapho_) {
-            p_semapho                = &*semapho_;
+        if (wait_semaphore_) {
+            p_semapho                = &*wait_semaphore_;
             info_.pWaitSemaphores    = &p_semapho;
             info_.waitSemaphoreCount = 1;
         }
@@ -59,7 +59,7 @@ class present_executor final {
     VkPresentInfoKHR                   info_{};
     std::uint32_t                      image_index_{};
     std::optional<raw::swapchain_khr&> swapchain_;
-    std::optional<raw::semaphore&>     semapho_;
+    std::optional<raw::semaphore&>     wait_semaphore_;
     std::reference_wrapper<raw::queue> queue_;
 };
 

@@ -13,6 +13,7 @@ module;
 #include "hgn/instance.hpp"
 #include "hgn/physical.hpp"
 #include "hgn/queue.hpp"
+#include "hgn/raw/raw.hpp"
 #include "hgn/rendering.hpp"
 #include "hgn/surface.hpp"
 #include "hgn/swapchain.hpp"
@@ -111,3 +112,32 @@ using hgn::semaphore;
 
 using hgn::fence;
 }  // namespace hgn
+
+export namespace hgn::raw {
+using raw::device;
+using raw::fence;
+using raw::instance;
+using raw::physical_device;
+using raw::queue;
+using raw::semaphore;
+using raw::surface_khr;
+
+using raw::image;
+using raw::image_view;
+using raw::sampler;
+using raw::swapchain_khr;
+
+using raw::command_buffer;
+using raw::command_pool;
+
+using raw::buffer;
+using raw::descriptor_pool;
+using raw::descriptor_set;
+using raw::descriptor_set_layout;
+using raw::pipeline;
+using raw::pipeline_layout;
+using raw::shader_module;
+
+using raw::allocation;
+using raw::allocator;
+}  // namespace hgn::raw

@@ -124,6 +124,7 @@ enum class buffer_usage_flag_bits : std::int32_t {  // NOLINT
     index          = VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
     uniform        = VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
     transfer_src   = VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+    transfer_dst   = VK_BUFFER_USAGE_TRANSFER_DST_BIT,
     storage_buffer = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT
 };
 

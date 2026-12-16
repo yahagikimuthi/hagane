@@ -26,7 +26,7 @@ class buffer final {
     ) noexcept
         : raw_{raw, allocator, alloc}, data_{data} {}
 
-    [[nodiscard]] auto size() const noexcept -> std::uint64_t { return data_.size(); }
+    [[nodiscard]] auto size() noexcept -> std::uint64_t { return get_allocation_info().size; }
 
     template <typename T>
     void cpy(const T& data) noexcept {
@@ -69,6 +69,12 @@ class buffer final {
         assert(not data.empty());
         std::memcpy(&data_[current_], data.data(), data.size());
         current_ += data.size();
+    }
+
+    [[nodiscard]] auto get_allocation_info() noexcept -> VmaAllocationInfo {
+        auto info = VmaAllocationInfo{};
+        vmaGetAllocationInfo(&raw_.init_allocator(), &raw_.init_allocation(), &info);
+        return info;
     }
 
     raii::buffer         raw_;

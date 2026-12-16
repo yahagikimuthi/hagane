@@ -59,8 +59,6 @@ enum class queue_flag_bits : std::int32_t {  // NOLINT
     return detail::bit_and(a, b);
 }
 
-enum class surface_transform_flag_bits_khr : std::int32_t {};
-
 enum class format : std::int32_t {  // NOLINT
     b8g8r8a8_srgb      = VK_FORMAT_B8G8R8A8_SRGB,
     d24_unorm_s8_uint  = VK_FORMAT_D24_UNORM_S8_UINT,

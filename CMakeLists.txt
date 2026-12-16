@@ -28,6 +28,7 @@ target_sources(hgn
         FILE_SET CXX_MODULES
         FILES
             ${CMAKE_CURRENT_SOURCE_DIR}/include/vma/vma.cppm
+            ${CMAKE_CURRENT_SOURCE_DIR}/include/hgn/hgn.cppm
 )
 
 target_link_libraries(hgn PUBLIC

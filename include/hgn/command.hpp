@@ -1,9 +1,12 @@
 #pragma once
 
 #include <cassert>
+#include <cstddef>
 #include <cstdint>
 #include <expected>
 #include <functional>
+#include <inplace_vector>
+#include <ranges>
 
 #include <vulkan/vulkan.h>
 
@@ -82,20 +85,27 @@ class command_buffer final {
         vkCmdBindIndexBuffer(&get(), &buffer.get(), 0, VK_INDEX_TYPE_UINT32);
     }
 
-    void bind_descriptor_set(
-        pipeline_layout&          layout,
-        descriptor_set&           set,
-        const pipeline_bind_point point,
-        const std::uint32_t       first_set = 0
+    template <std::size_t N>
+    void bind_descriptor_sets(
+        pipeline_layout&             layout,
+        std::span<descriptor_set, N> sets,
+        const pipeline_bind_point    point,
+        const std::uint32_t          first_set = 0
     ) noexcept {
-        auto* ptr = &set.get();
+        auto raws = std::inplace_vector<raw::descriptor_set*, N>{};
+        raws.assign_range(
+            sets | std::views::transform([](descriptor_set& set) noexcept -> raw::descriptor_set* {
+                return &set.get();
+            })
+        );
+
         vkCmdBindDescriptorSets(
             &get(),
             static_cast<VkPipelineBindPoint>(point),
             &layout.get(),
             first_set,
-            1,
-            &ptr,
+            N,
+            raws.data(),
             0,
             nullptr
         );

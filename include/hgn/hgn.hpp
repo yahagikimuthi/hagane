@@ -9,13 +9,14 @@
 #include <string_view>
 #include <vector>
 
-#include <hgn/third_parties/vk_mem_alloc.h>
 #include <vulkan/vulkan.h>
 
 #include "hgn/allocator.hpp"
 #include "hgn/enums.hpp"
 #include "hgn/instance.hpp"
 #include "hgn/raw/raw.hpp"
+
+import vma;
 
 namespace hgn {
 class instance_creator final {

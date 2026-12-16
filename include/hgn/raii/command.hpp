@@ -3,10 +3,11 @@
 #include <functional>
 #include <memory>
 
-#include <hgn/third_parties/vk_mem_alloc.h>
 #include <vulkan/vulkan.h>
 
 #include "hgn/raw/raw.hpp"
+
+import vma;
 
 namespace hgn::raii {
 class allocator final {

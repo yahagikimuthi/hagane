@@ -1,5 +1,7 @@
 cmake_minimum_required(VERSION 3.30)
 
+set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "0e5b6991-d74f-4b3d-a41c-cf096e0b2508")
+
 project(hgn CXX)
 
 set(CMAKE_CXX_STANDARD 26)
@@ -9,14 +11,26 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(Vulkan REQUIRED)
 
-add_library(hgn INTERFACE)
+add_library(hgn STATIC)
 add_library(hgn::hgn ALIAS hgn)
 
-target_include_directories(hgn INTERFACE
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+target_include_directories(hgn PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-target_link_libraries(hgn INTERFACE
+target_sources(hgn
+    PRIVATE
+        src/vk_mem_alloc.cpp
+)
+
+target_sources(hgn
+    PUBLIC
+        FILE_SET CXX_MODULES
+        FILES
+            ${CMAKE_CURRENT_SOURCE_DIR}/include/vma/vma.cppm
+)
+
+target_link_libraries(hgn PUBLIC
     Vulkan::Vulkan
 )
 

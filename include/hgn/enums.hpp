@@ -7,7 +7,7 @@
 
 #include <vulkan/vulkan.h>
 
-#include "third_parties/vk_mem_alloc.h"
+import vma;
 
 namespace hgn::detail {
 template <typename T>

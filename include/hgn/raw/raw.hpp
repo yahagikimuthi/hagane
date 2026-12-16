@@ -1,7 +1,8 @@
 #pragma once
 
-#include <hgn/third_parties/vk_mem_alloc.h>
 #include <vulkan/vulkan.h>
+
+import vma;
 
 namespace hgn::raw {
 using instance        = VkInstance_T;

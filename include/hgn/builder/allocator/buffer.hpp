@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <expected>
 #include <functional>
+#include <memory>
 
 #include <vulkan/vulkan.h>
 
@@ -51,13 +52,16 @@ class buffer_creator final {
                                &alloc_info
                            ))
             .transform([&]() noexcept -> buffer {
-                return {
-                    *raw,
-                    allocator_.get(),
-                    *raw_allocation,
-                    static_cast<std::byte*>(alloc_info.pMappedData),
-                    alloc_info.size
-                };
+                auto* byte = static_cast<std::byte*>(alloc_info.pMappedData);
+
+                if (byte != nullptr) {
+                    std::uninitialized_default_construct_n(
+                        static_cast<std::byte*>(alloc_info.pMappedData), alloc_info.size
+                    );
+                    return {*raw, allocator_.get(), *raw_allocation, {byte, alloc_info.size}};
+                }
+
+                return {*raw, allocator_.get(), *raw_allocation, {}};
             });
     }
 

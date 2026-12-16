@@ -104,7 +104,7 @@ class command_buffer final {
             static_cast<VkPipelineBindPoint>(point),
             &layout.get(),
             first_set,
-            N,
+            static_cast<std::uint32_t>(N),
             raws.data(),
             0,
             nullptr

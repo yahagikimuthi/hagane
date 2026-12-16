@@ -8,5 +8,5 @@
 #pragma GCC diagnostic ignored "-Wunused-function"
 #pragma GCC diagnostic ignored "-Wshadow"
 #pragma GCC diagnostic ignored "-Wnoexcept"
-#include "vma/vk_mem_alloc.h"
+#include <hgn/third_parties/vk_mem_alloc.h>
 #pragma GCC diagnostic pop

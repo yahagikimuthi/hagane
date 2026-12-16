@@ -19,15 +19,14 @@ target_include_directories(hgn PUBLIC
 )
 
 target_sources(hgn
-    PRIVATE
-        src/vk_mem_alloc.cpp
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/vk_mem_alloc.cpp
 )
 
 target_sources(hgn
     PUBLIC
         FILE_SET CXX_MODULES
         FILES
-            ${CMAKE_CURRENT_SOURCE_DIR}/include/vma/vma.cppm
             ${CMAKE_CURRENT_SOURCE_DIR}/include/hgn/hgn.cppm
 )
 

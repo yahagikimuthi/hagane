@@ -5,9 +5,8 @@
 #include <type_traits>
 #include <utility>
 
+#include <hgn/third_parties/vk_mem_alloc.h>
 #include <vulkan/vulkan.h>
-
-import vma;
 
 namespace hgn::detail {
 template <typename T>

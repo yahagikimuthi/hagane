@@ -83,11 +83,21 @@ class command_buffer final {
     }
 
     void bind_descriptor_set(
-        pipeline_layout& layout, descriptor_set& set, const pipeline_bind_point point
+        pipeline_layout&          layout,
+        descriptor_set&           set,
+        const pipeline_bind_point point,
+        const std::uint32_t       first_set = 0
     ) noexcept {
         auto* ptr = &set.get();
         vkCmdBindDescriptorSets(
-            &get(), static_cast<VkPipelineBindPoint>(point), &layout.get(), 0, 1, &ptr, 0, nullptr
+            &get(),
+            static_cast<VkPipelineBindPoint>(point),
+            &layout.get(),
+            first_set,
+            1,
+            &ptr,
+            0,
+            nullptr
         );
     }
 

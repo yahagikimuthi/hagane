@@ -188,6 +188,7 @@ enum class access_flag_bits : std::int32_t {  // NOLINT
     none                           = 0,
     color_attachment_write         = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
     transfer_write                 = VK_ACCESS_TRANSFER_WRITE_BIT,
+    shader_write                   = VK_ACCESS_SHADER_WRITE_BIT,
     shader_read                    = VK_ACCESS_SHADER_READ_BIT,
     depth_stencil_attachment_write = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT
 };

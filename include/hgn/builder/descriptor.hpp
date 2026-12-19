@@ -54,7 +54,8 @@ class descriptor_set_write_pusher final {
     }
 
     auto image(image_view& view) noexcept -> descriptor_set_write_pusher& {
-        image_info_.get().imageView = &view.get();
+        image_info_.get().imageView   = &view.get();
+        image_info_.get().imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
         return *this;
     }
 

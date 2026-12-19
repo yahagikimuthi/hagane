@@ -12,8 +12,7 @@
 namespace hgn {
 class image_barrier_executor final {
   public:
-    explicit image_barrier_executor(raw::command_buffer& buffer) noexcept
-        : buffer_{std::ref(buffer)} {
+    explicit image_barrier_executor(raw::command_buffer& buffer) noexcept : cmd_{std::ref(buffer)} {
         info_.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
 
         // キューファミリー間の所有権行こうを行う場合の移行元のインデックスを指定
@@ -45,6 +44,28 @@ class image_barrier_executor final {
     auto image(borrowed_image img) noexcept -> image_barrier_executor& {
         info_.image = &img.get();
         return *this;
+    }
+
+    auto access_mask(const access_flag_bits src, const access_flag_bits dst) noexcept
+        -> image_barrier_executor& {
+        info_.srcAccessMask = static_cast<VkAccessFlagBits>(src);
+        info_.dstAccessMask = static_cast<VkAccessFlagBits>(dst);
+        return *this;
+    }
+
+    void barrier(const pipeline_stage_flag_bits src, const pipeline_stage_flag_bits dst) noexcept {
+        vkCmdPipelineBarrier(
+            &cmd_.get(),
+            static_cast<VkPipelineStageFlagBits>(src),
+            static_cast<VkPipelineStageFlagBits>(dst),
+            0,
+            0,
+            nullptr,
+            0,
+            nullptr,
+            1,
+            &info_
+        );
     }
 
     void barrier() noexcept {
@@ -92,12 +113,12 @@ class image_barrier_executor final {
         // sourceはバリアより前に完了していなければならないパイプラインステージ
         // destinationはバリアが完了するまで待機させられるパイプラインステージ
         vkCmdPipelineBarrier(
-            &buffer_.get(), source, destination, 0, 0, nullptr, 0, nullptr, 1, &info_
+            &cmd_.get(), source, destination, 0, 0, nullptr, 0, nullptr, 1, &info_
         );
     }
 
   private:
     VkImageMemoryBarrier                        info_{};
-    std::reference_wrapper<raw::command_buffer> buffer_;
+    std::reference_wrapper<raw::command_buffer> cmd_;
 };
 }  // namespace hgn

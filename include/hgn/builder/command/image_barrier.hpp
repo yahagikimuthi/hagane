@@ -68,55 +68,6 @@ class image_barrier_executor final {
         );
     }
 
-    void barrier() noexcept {
-        auto source      = VkPipelineStageFlagBits{};
-        auto destination = VkPipelineStageFlagBits{};
-
-        if (info_.oldLayout == VK_IMAGE_LAYOUT_UNDEFINED and
-            info_.newLayout == VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL) {  // 画像初期化時の場合
-            info_.srcAccessMask = 0;  // 初期化時なのでバリアの前には何もされていない
-            info_.dstAccessMask =
-                VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;  // 書き込みが終わったらバリアを終了
-            source = VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT;  // 初期化時なため何も待たない
-            destination =
-                VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;  // ピクセルが出力された瞬間
-        } else if (info_.oldLayout == VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL and
-                   info_.newLayout == VK_IMAGE_LAYOUT_PRESENT_SRC_KHR) {  // 書き込み終了時の場合
-            info_.srcAccessMask =
-                VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;  // 書き込みが終了したらバリアを開始
-            info_.dstAccessMask = 0;  // 終わるまでは特に何もされないため
-            source = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;  // ピクセルが出力された瞬間
-            destination = VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT;  // 全コマンドが終了するまで
-            // TODO BOTTOM OF PIPE BITは非推奨化されているらしいので要修正
-        } else if (info_.oldLayout == VK_IMAGE_LAYOUT_UNDEFINED and
-                   info_.newLayout == VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL) {
-            info_.srcAccessMask = 0;
-            info_.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
-            source              = VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT;
-            destination         = VK_PIPELINE_STAGE_TRANSFER_BIT;
-        } else if (info_.oldLayout == VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL and
-                   info_.newLayout == VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL) {
-            info_.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
-            info_.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
-            source              = VK_PIPELINE_STAGE_TRANSFER_BIT;
-            destination         = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
-        } else if (info_.oldLayout == VK_IMAGE_LAYOUT_UNDEFINED and
-                   info_.newLayout == VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL) {
-            info_.srcAccessMask = 0;
-            info_.dstAccessMask = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
-            source              = VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT;
-            destination         = VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT;
-        } else {
-            assert(false and "unsupported layout transition.");
-        }
-
-        // sourceはバリアより前に完了していなければならないパイプラインステージ
-        // destinationはバリアが完了するまで待機させられるパイプラインステージ
-        vkCmdPipelineBarrier(
-            &cmd_.get(), source, destination, 0, 0, nullptr, 0, nullptr, 1, &info_
-        );
-    }
-
   private:
     VkImageMemoryBarrier                        info_{};
     std::reference_wrapper<raw::command_buffer> cmd_;

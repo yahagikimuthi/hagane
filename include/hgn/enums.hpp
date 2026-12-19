@@ -168,14 +168,27 @@ enum class descriptor_type : std::int32_t {  // NOLINT
 };
 
 enum class pipeline_stage_flag_bits : std::int32_t {  // NOLINT
+    top_of_pipe             = VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
     color_attachment_output = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
+    bottom_of_pipe          = VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT,
     compute_shader          = VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
-    vertex_input            = VK_PIPELINE_STAGE_VERTEX_INPUT_BIT
+    vertex_input            = VK_PIPELINE_STAGE_VERTEX_INPUT_BIT,
+    fragment_shader         = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
+    transfer                = VK_PIPELINE_STAGE_TRANSFER_BIT,
+    early_fragment_tests    = VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT
 };
 
 enum class pipeline_bind_point : std::int32_t {  // NOLINT
     graphics = VK_PIPELINE_BIND_POINT_GRAPHICS,
     compute  = VK_PIPELINE_BIND_POINT_COMPUTE
+};
+
+enum class access_flag_bits : std::int32_t {  // NOLINT
+    none                           = 0,
+    color_attachment_write         = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
+    transfer_write                 = VK_ACCESS_TRANSFER_WRITE_BIT,
+    shader_read                    = VK_ACCESS_SHADER_READ_BIT,
+    depth_stencil_attachment_write = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT
 };
 
 using extent2d = VkExtent2D;

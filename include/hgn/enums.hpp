@@ -161,9 +161,8 @@ enum class shader_stage_flag_bits : std::int32_t {  // NOLINT
 }
 
 enum class descriptor_type : std::int32_t {  // NOLINT
-    uniform_buffer         = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
-    combined_image_sampler = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
-    storage_buffer         = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER
+    uniform_buffer = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+    storage_buffer = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER
 };
 
 enum class pipeline_stage_flag_bits : std::int32_t {  // NOLINT

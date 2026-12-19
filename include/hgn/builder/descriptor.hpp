@@ -53,9 +53,13 @@ class descriptor_set_write_pusher final {
         return *this;
     }
 
-    auto image(image_view& view, sampler& sampler) noexcept -> descriptor_set_write_pusher& {
+    auto image(image_view& view) noexcept -> descriptor_set_write_pusher& {
         image_info_.get().imageView = &view.get();
-        image_info_.get().sampler   = &sampler.get();
+        return *this;
+    }
+
+    auto sampler(sampler& sampler) noexcept -> descriptor_set_write_pusher& {
+        image_info_.get().sampler = &sampler.get();
         return *this;
     }
 

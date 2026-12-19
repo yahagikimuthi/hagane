@@ -87,9 +87,8 @@ enum class image_layout : std::int32_t {
 };
 
 enum class image_aspect_flag_bits : std::int32_t {  // NOLINT
-    color   = VK_IMAGE_ASPECT_COLOR_BIT,
-    depth   = VK_IMAGE_ASPECT_DEPTH_BIT,
-    stencil = VK_IMAGE_ASPECT_STENCIL_BIT
+    color = VK_IMAGE_ASPECT_COLOR_BIT,
+    depth = VK_IMAGE_ASPECT_DEPTH_BIT
 };
 
 [[nodiscard]] constexpr auto operator|(

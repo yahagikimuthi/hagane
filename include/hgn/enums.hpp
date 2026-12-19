@@ -173,6 +173,7 @@ enum class pipeline_stage_flag_bits : std::int32_t {  // NOLINT
     bottom_of_pipe          = VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT,
     compute_shader          = VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
     vertex_input            = VK_PIPELINE_STAGE_VERTEX_INPUT_BIT,
+    vertex_shader           = VK_PIPELINE_STAGE_VERTEX_SHADER_BIT,
     fragment_shader         = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
     transfer                = VK_PIPELINE_STAGE_TRANSFER_BIT,
     early_fragment_tests    = VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT

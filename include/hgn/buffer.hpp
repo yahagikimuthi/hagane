@@ -29,18 +29,21 @@ class buffer final {
     [[nodiscard]] auto size() noexcept -> std::uint64_t { return get_allocation_info().size; }
 
     template <typename T>
+        requires std::is_trivially_copyable_v<T>
     void cpy(const T& data) noexcept {
-        cpy(std::as_bytes(std::span<const T>{data}));
+        cpy_impl(std::as_bytes(std::span<const T>{data}));
     }
 
     template <std::ranges::contiguous_range R>
-    void cpy(const R& range) noexcept {
-        cpy(std::as_bytes(std::span<const std::ranges::range_value_t<R>>{range}));
+        requires std::is_trivially_copyable_v<std::ranges::range_value_t<R>>
+    void ranged_cpy(const R& range) noexcept {
+        cpy_impl(std::as_bytes(std::span<const std::ranges::range_value_t<R>>{range}));
     }
 
     void reset() noexcept { current_ = 0; }
 
     template <typename T>
+        requires std::is_trivially_copyable_v<T>
     [[nodiscard]] auto paste() noexcept -> T {
         assert(not data_.empty());
         auto* out_ptr = static_cast<std::remove_cvref_t<T*>>(nullptr);
@@ -48,23 +51,23 @@ class buffer final {
         return *out_ptr;
     }
 
-    template <std::ranges::input_range R>
-        requires std::is_default_constructible_v<std::ranges::range_value_t<R>>
-    [[nodiscard]] auto paste() noexcept -> R {
+    template <typename T, template <typename...> typename Container = std::vector>
+        requires std::is_default_constructible_v<T> and std::is_trivially_copyable_v<T> and
+                     std::ranges::input_range<Container<T>>
+    [[nodiscard]] auto ranged_paste() noexcept -> Container<T> {
         assert(not data_.empty());
 
-        using T                = std::remove_cvref_t<std::ranges::range_value_t<R>>;
         const auto value_count = data_.size() / sizeof(T);
         auto       v           = std::vector<T>(value_count);
 
         std::memcpy(v.data(), data_.data(), value_count * sizeof(T));
-        return std::move(v) | std::ranges::to<R>();
+        return std::move(v) | std::ranges::to<Container<T>>();
     }
 
     [[nodiscard]] auto get() noexcept -> raw::buffer& { return raw_; }
 
   private:
-    void cpy(const std::span<const std::byte> data) noexcept {
+    void cpy_impl(const std::span<const std::byte> data) noexcept {
         assert(not data_.empty());
         assert(not data.empty());
         std::memcpy(&data_[current_], data.data(), data.size());

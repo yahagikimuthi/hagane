@@ -6,8 +6,11 @@
 #include <ranges>
 #include <vector>
 
+#include <hgn/third_parties/vk_mem_alloc.h>
 #include <vulkan/vulkan.h>
 
+#include "hgn/allocator.hpp"
+#include "hgn/device.hpp"
 #include "hgn/enums.hpp"
 #include "hgn/physical.hpp"
 #include "hgn/raii/hardware.hpp"
@@ -36,6 +39,20 @@ class instance final {
                    return physical_device{*ptr};
                }) |
                std::ranges::to<std::vector>();
+    }
+
+    [[nodiscard]] auto create_allocator(device& dev) noexcept -> std::expected<allocator, result> {
+        auto info = VmaAllocatorCreateInfo{};
+
+        info.vulkanApiVersion = VK_API_VERSION_1_3;
+        info.instance         = &get();
+        info.physicalDevice   = &dev.init_physical();
+        info.device           = &dev.get();
+
+        auto* raw = static_cast<raw::allocator*>(nullptr);
+        return to_expected(vmaCreateAllocator(&info, &raw)).transform([&]() noexcept -> allocator {
+            return allocator{*raw};
+        });
     }
 
     [[nodiscard]] auto get() noexcept -> raw::instance& { return raw_.get(); }

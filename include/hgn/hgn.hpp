@@ -9,11 +9,8 @@
 #include <string_view>
 #include <vector>
 
-#include <hgn/third_parties/vk_mem_alloc.h>
 #include <vulkan/vulkan.h>
 
-#include "hgn/allocator.hpp"
-#include "hgn/enums.hpp"
 #include "hgn/instance.hpp"
 #include "hgn/raw/raw.hpp"
 
@@ -21,7 +18,13 @@ namespace hgn {
 class instance_creator final {
   public:
     instance_creator() noexcept {
-        app_.sType      = VK_STRUCTURE_TYPE_APPLICATION_INFO;
+        app_.sType              = VK_STRUCTURE_TYPE_APPLICATION_INFO;
+        app_.pApplicationName   = "No Name";
+        app_.applicationVersion = VK_MAKE_VERSION(1, 0, 0);
+
+        app_.pEngineName   = "No Name";
+        app_.engineVersion = VK_MAKE_VERSION(1, 0, 0);
+
         app_.apiVersion = VK_API_VERSION_1_3;
 
         info_.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
@@ -61,26 +64,18 @@ class instance_creator final {
         return *this;
     }
 
-    auto debug(const bool is_debug) noexcept -> instance_creator& {
-        debug_ = is_debug;
-        return *this;
-    }
-
     [[nodiscard]] auto create() noexcept -> std::expected<instance, result> {
         app_.pApplicationName = app_name_.c_str();
         app_.pEngineName      = engine_name_.c_str();
 
         info_.pApplicationInfo = &app_;
 
-        // レイヤーのセット
-        constexpr auto layer = "VK_LAYER_KHRONOS_validation";
-        if (debug_) {
-            info_.enabledLayerCount   = 1;
-            info_.ppEnabledLayerNames = &layer;
-        }
-
-        // 拡張機能のセット
-        if (debug_) extensions_.emplace_back("VK_EXT_debug_utils");
+#ifndef NDEBUG
+        constexpr auto layer      = "VK_LAYER_KHRONOS_validation";
+        info_.enabledLayerCount   = 1;
+        info_.ppEnabledLayerNames = &layer;
+        extensions_.emplace_back("VK_EXT_debug_utils");
+#endif
 
         info_.enabledExtensionCount   = static_cast<std::uint32_t>(extensions_.size());
         info_.ppEnabledExtensionNames = extensions_.data();
@@ -96,35 +91,5 @@ class instance_creator final {
     std::string              app_name_;
     std::string              engine_name_;
     std::vector<const char*> extensions_;
-    bool                     debug_{false};
 };
-
-class allocator_creator final {
-  public:
-    allocator_creator() noexcept { info_.vulkanApiVersion = VK_API_VERSION_1_3; }
-
-    [[nodiscard]] auto instance(instance& ref) noexcept -> allocator_creator& {
-        info_.instance = &ref.get();
-        return *this;
-    }
-
-    [[nodiscard]] auto device(device& dev) noexcept -> allocator_creator& {
-        info_.device         = &dev.get();
-        info_.physicalDevice = &dev.init_physical();
-        return *this;
-    }
-
-    [[nodiscard]] auto create() noexcept -> std::expected<allocator, result> {
-        auto* raw = static_cast<raw::allocator*>(nullptr);
-        return to_expected(vmaCreateAllocator(&info_, &raw)).transform([&]() noexcept -> allocator {
-            return allocator{*raw};
-        });
-    }
-
-  private:
-    VmaAllocatorCreateInfo info_{};
-};
-
-static_assert(sizeof(float) == 4);
-static_assert(sizeof(double) == 8);
 }  // namespace hgn

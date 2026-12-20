@@ -18,6 +18,7 @@ class buffer_creator final {
     explicit buffer_creator(raw::allocator& allocator) noexcept : allocator_{std::ref(allocator)} {
         info_.sType       = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
         info_.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+        info_.usage       = VMA_MEMORY_USAGE_AUTO;
     }
 
     auto flags(const allocation_create_flag_bits flag) noexcept -> buffer_creator& {

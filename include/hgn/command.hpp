@@ -7,6 +7,7 @@
 #include <functional>
 #include <inplace_vector>
 #include <ranges>
+#include <span>
 
 #include <vulkan/vulkan.h>
 
@@ -178,7 +179,9 @@ class command_buffer final {
         return to_expected(vkEndCommandBuffer(&get()));
     }
 
-    void dispatch(const std::uint32_t x, const std::uint32_t y, const std::uint32_t z) noexcept {
+    void dispatch(
+        const std::uint32_t x, const std::uint32_t y = 1, const std::uint32_t z = 1
+    ) noexcept {
         vkCmdDispatch(&get(), x, y, z);
     }
 

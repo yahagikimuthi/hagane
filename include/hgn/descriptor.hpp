@@ -23,8 +23,8 @@ class descriptor_set final {
     descriptor_set(raw::descriptor_set& raw, raw::device& dev) noexcept
         : raw_{std::ref(raw)}, dev_{std::ref(dev)} {}
 
-    [[nodiscard]] auto get_writer() noexcept -> descriptor_set_writer {
-        return descriptor_set_writer{get(), dev_.get()};
+    [[nodiscard]] auto get_updator() noexcept -> descriptor_set_updator {
+        return {get(), dev_.get()};
     }
 
     [[nodiscard]] auto get() noexcept -> raw::descriptor_set& { return raw_; }

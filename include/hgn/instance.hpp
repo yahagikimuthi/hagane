@@ -35,7 +35,6 @@ class instance final {
 
         return devices |
                std::views::transform([](raw::physical_device* ptr) noexcept -> physical_device {
-                   assert(ptr != nullptr);
                    return physical_device{*ptr};
                }) |
                std::ranges::to<std::vector>();

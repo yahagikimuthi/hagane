@@ -20,22 +20,22 @@ class present_executor final {
         info_.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
     }
 
-    [[nodiscard]] auto swapchain(swapchain_khr& swapchain) noexcept -> present_executor& {
+    auto swapchain(swapchain_khr& swapchain) noexcept -> present_executor& {
         swapchain_ = swapchain.get();
         return *this;
     }
 
-    [[nodiscard]] auto wait_semaphore(semaphore& semaphore) noexcept -> present_executor& {
+    auto wait_semaphore(semaphore& semaphore) noexcept -> present_executor& {
         wait_semaphore_ = semaphore.get();
         return *this;
     }
 
-    [[nodiscard]] auto image_index(const std::uint32_t index) noexcept -> present_executor& {
+    auto image_index(const std::uint32_t index) noexcept -> present_executor& {
         image_index_ = index;
         return *this;
     }
 
-    [[nodiscard]] auto present() noexcept -> std::expected<void, result> {
+    auto present() noexcept -> std::expected<void, result> {
         auto* p_swapchain = static_cast<raw::swapchain_khr*>(nullptr);
         auto* p_semaphore = static_cast<raw::semaphore*>(nullptr);
 

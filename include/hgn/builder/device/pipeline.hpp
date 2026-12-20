@@ -16,35 +16,33 @@ class graphics_pipeline_creator;
 class vertex_attribute_pusher final {
   public:
     vertex_attribute_pusher(
-        graphics_pipeline_creator& creator, std::vector<VkVertexInputAttributeDescription>& vec
+        graphics_pipeline_creator&                      creator,
+        const std::uint32_t                             location,
+        std::vector<VkVertexInputAttributeDescription>& vec
     ) noexcept
         : creator_{std::ref(creator)}, vec_{std::ref(vec)} {
-        description_.binding = 0;
-    }
-
-    auto location(const std::uint32_t i) noexcept -> vertex_attribute_pusher& {
-        description_.location = i;
-        return *this;
+        attribute_.binding  = 0;
+        attribute_.location = location;
     }
 
     auto format(const format fmt) noexcept -> vertex_attribute_pusher& {
-        description_.format = static_cast<VkFormat>(fmt);
+        attribute_.format = static_cast<VkFormat>(fmt);
         return *this;
     }
 
     auto offset(const std::uint32_t n) noexcept -> vertex_attribute_pusher& {
-        description_.offset = n;
+        attribute_.offset = n;
         return *this;
     }
 
     auto push() noexcept -> graphics_pipeline_creator& {
         auto& vec = vec_.get();
-        vec.emplace_back(description_);
+        vec.emplace_back(attribute_);
         return creator_;
     }
 
   private:
-    VkVertexInputAttributeDescription                                      description_{};
+    VkVertexInputAttributeDescription                                      attribute_{};
     std::reference_wrapper<graphics_pipeline_creator>                      creator_;
     std::reference_wrapper<std::vector<VkVertexInputAttributeDescription>> vec_;
 };
@@ -96,13 +94,13 @@ class graphics_pipeline_creator final {
         rendering_.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
     }
 
-    auto struct_size(const std::uint32_t stride) noexcept -> graphics_pipeline_creator& {
+    auto size(const std::uint32_t stride) noexcept -> graphics_pipeline_creator& {
         vertex_binding_.stride = stride;
         return *this;
     }
 
-    auto get_attribute_pusher() noexcept -> vertex_attribute_pusher {
-        return vertex_attribute_pusher{*this, vertex_attributes_};
+    auto push_attribute(const std::uint32_t location) noexcept -> vertex_attribute_pusher {
+        return {*this, location, vertex_attributes_};
     }
 
     auto color_format(const format fmt) noexcept -> graphics_pipeline_creator& {

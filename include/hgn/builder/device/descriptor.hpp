@@ -16,15 +16,13 @@ class descriptor_set_layout_creator;
 class descriptor_set_layout_binding_pusher final {
   public:
     descriptor_set_layout_binding_pusher(
-        descriptor_set_layout_creator& creator, std::vector<VkDescriptorSetLayoutBinding>& vec
+        descriptor_set_layout_creator&             creator,
+        const std::uint32_t                        binding,
+        std::vector<VkDescriptorSetLayoutBinding>& vec
     )
         : creator_{std::ref(creator)}, vec_{std::ref(vec)} {
+        binding_.binding         = binding;
         binding_.descriptorCount = 1;
-    }
-
-    auto binding(const std::uint32_t i) noexcept -> descriptor_set_layout_binding_pusher& {
-        binding_.binding = i;
-        return *this;
     }
 
     auto type(const descriptor_type type) noexcept -> descriptor_set_layout_binding_pusher& {
@@ -56,8 +54,9 @@ class descriptor_set_layout_creator final {
         info_.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
     }
 
-    [[nodiscard]] auto get_binding_pusher() noexcept -> descriptor_set_layout_binding_pusher {
-        return descriptor_set_layout_binding_pusher{*this, bindings_};
+    [[nodiscard]] auto push_binding(const std::uint32_t binding
+    ) noexcept -> descriptor_set_layout_binding_pusher {
+        return {*this, binding, bindings_};
     }
 
     [[nodiscard]] auto create() noexcept -> std::expected<descriptor_set_layout, result> {

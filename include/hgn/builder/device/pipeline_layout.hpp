@@ -51,8 +51,10 @@ class pipeline_layout_creator final {
         info_.setLayoutCount = static_cast<std::uint32_t>(layouts_.size());
         info_.pSetLayouts    = layouts_.data();
 
-        info_.pushConstantRangeCount = 1;
-        info_.pPushConstantRanges    = &push_;
+        if (push_.size != 0) {
+            info_.pushConstantRangeCount = 1;
+            info_.pPushConstantRanges    = &push_;
+        }
 
         auto* raw = static_cast<raw::pipeline_layout*>(nullptr);
         return to_expected(vkCreatePipelineLayout(&dev_.get(), &info_, nullptr, &raw))

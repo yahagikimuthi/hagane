@@ -15,14 +15,13 @@
 
 #pragma once
 
+#include <array>
 #include <cassert>
 #include <cstddef>
 #include <cstdint>
 #include <expected>
 #include <functional>
-#include <inplace_vector>
 #include <ranges>
-#include <span>
 
 #include <vulkan/vulkan.h>
 
@@ -82,17 +81,14 @@ class command_buffer final {
 
     template <std::size_t N>
     void bind_descriptor_sets(
-        pipeline_layout&             layout,
-        std::span<descriptor_set, N> sets,
-        const pipeline_bind_point    point,
-        const std::uint32_t          first_set = 0
+        pipeline_layout&              layout,
+        std::array<descriptor_set, N> sets,
+        const pipeline_bind_point     point,
+        const std::uint32_t           first_set = 0
     ) noexcept {
-        auto raws = std::inplace_vector<raw::descriptor_set*, N>{};
-        raws.assign_range(
-            sets | std::views::transform([](descriptor_set& set) noexcept -> raw::descriptor_set* {
-                return &set.get();
-            })
-        );
+        auto raws = std::array<raw::descriptor_set*, N>{};
+
+        for (const auto& [raw, set] : std::views::zip(raws, sets)) raw = &set.get();
 
         vkCmdBindDescriptorSets(
             &get(),

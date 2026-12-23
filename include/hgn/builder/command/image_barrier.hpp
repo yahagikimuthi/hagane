@@ -27,8 +27,10 @@
 namespace hgn {
 class image_barrier_executor final {
   public:
-    explicit image_barrier_executor(raw::command_buffer& buffer) noexcept : cmd_{std::ref(buffer)} {
+    image_barrier_executor(raw::command_buffer& cmd, borrowed_image image) noexcept
+        : cmd_{std::ref(cmd)} {
         info_.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
+        info_.image = &image.get();
 
         // キューファミリー間の所有権行こうを行う場合の移行元のインデックスを指定
         info_.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
@@ -53,11 +55,6 @@ class image_barrier_executor final {
 
     auto aspect_mask(const image_aspect_flag_bits aspect) noexcept -> image_barrier_executor& {
         info_.subresourceRange.aspectMask = static_cast<VkImageAspectFlagBits>(aspect);
-        return *this;
-    }
-
-    auto image(borrowed_image img) noexcept -> image_barrier_executor& {
-        info_.image = &img.get();
         return *this;
     }
 

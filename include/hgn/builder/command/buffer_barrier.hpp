@@ -24,18 +24,15 @@
 namespace hgn {
 class buffer_barrier_executor final {
   public:
-    explicit buffer_barrier_executor(raw::command_buffer& cmd) noexcept : cmd_{std::ref(cmd)} {
+    buffer_barrier_executor(raw::command_buffer& cmd, buffer& buffer) noexcept
+        : cmd_{std::ref(cmd)} {
         info_.sType  = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;
+        info_.buffer = &buffer.get();
         info_.offset = 0;
         info_.size   = VK_WHOLE_SIZE;
 
         info_.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
         info_.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-    }
-
-    auto buffer(buffer& buffer) noexcept -> buffer_barrier_executor& {
-        info_.buffer = &buffer.get();
-        return *this;
     }
 
     auto access_mask(const access_flag_bits src, const access_flag_bits dst) noexcept

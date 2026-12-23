@@ -32,6 +32,7 @@
 #include "hgn/compute.hpp"
 #include "hgn/descriptor.hpp"
 #include "hgn/enums.hpp"
+#include "hgn/image.hpp"
 #include "hgn/raii/command.hpp"
 #include "hgn/raw/raw.hpp"
 #include "hgn/rendering.hpp"
@@ -49,12 +50,14 @@ class command_buffer final {
         return to_expected(vkBeginCommandBuffer(&get(), &info));
     }
 
-    [[nodiscard]] auto get_image_barrier_executor() noexcept -> image_barrier_executor {
-        return image_barrier_executor{get()};
+    [[nodiscard]] auto get_image_barrier_executor(borrowed_image image
+    ) noexcept -> image_barrier_executor {
+        return {get(), image};
     }
 
-    [[nodiscard]] auto get_buffer_barrier_executor() noexcept -> buffer_barrier_executor {
-        return buffer_barrier_executor{get()};
+    [[nodiscard]] auto get_buffer_barrier_executor(buffer& buffer
+    ) noexcept -> buffer_barrier_executor {
+        return {get(), buffer};
     }
 
     [[nodiscard]] auto get_begin_renderer() noexcept -> begin_renderer {

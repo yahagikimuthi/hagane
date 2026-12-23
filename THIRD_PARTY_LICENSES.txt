@@ -61,7 +61,7 @@ You may add Your own copyright statement to Your modifications and may provide a
 END OF TERMS AND CONDITIONS
 
 ------------------------------------------------------------------------------
-Vulkan Memory Allocator v3.5.0 <https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/blob/master/LICENSE.txt>
+Vulkan Memory Allocator v3.5.0 <https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/blob/v3.5.0/LICENSE.txt>
 MIT License
 ------------------------------------------------------------------------------
 

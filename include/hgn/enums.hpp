@@ -208,5 +208,10 @@ enum class access_flag_bits : std::int32_t {  // NOLINT
     depth_stencil_attachment_write = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT
 };
 
+[[nodiscard]] constexpr auto operator|(const access_flag_bits a, const access_flag_bits b) noexcept
+    -> access_flag_bits {
+    return detail::bit_or(a, b);
+}
+
 using extent2d = VkExtent2D;
 }  // namespace hgn

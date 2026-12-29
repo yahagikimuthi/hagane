@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.30)
 
 project(hgn
-   LANGUAGES C CXX
+   LANGUAGES CXX
 )
 
 set(CMAKE_CXX_STANDARD 26)
@@ -11,20 +11,20 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(Vulkan REQUIRED)
 
-add_library(hgn INTERFACE)
+add_library(hgn STATIC src/vk_mem_alloc.cpp)
 add_library(hgn::hgn ALIAS hgn)
 
-target_include_directories(hgn INTERFACE
+target_include_directories(hgn PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-target_link_libraries(hgn INTERFACE
+target_link_libraries(hgn PUBLIC
     Vulkan::Vulkan
 )
 
 if(PROJECT_IS_TOP_LEVEL)
-    add_library(project_warnings INTERFACE)
-    target_compile_options(project_warnings INTERFACE
+    add_executable(main.exe)
+    target_compile_options(main.exe PRIVATE
         -Wall
         -Werror
         -Wextra
@@ -50,18 +50,16 @@ if(PROJECT_IS_TOP_LEVEL)
         $<$<CONFIG:Debug>:-fsanitize=address,undefined,float-divide-by-zero,float-cast-overflow>
         $<$<CONFIG:Debug>:-fno-omit-frame-pointer>
     )
-        target_link_options(project_warnings INTERFACE
+        target_link_options(main.exe PRIVATE
         -fcontracts
         $<$<CONFIG:Debug>:-fsanitize=address,undefined,float-divide-by-zero,float-cast-overflow>
     )
 
     file(GLOB_RECURSE MAIN_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 
-    add_executable(main.exe)
     target_sources(main.exe PRIVATE ${MAIN_SOURCES})
     target_link_libraries(main.exe PRIVATE
         hgn
-        project_warnings
     )
     target_include_directories(main.exe PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 endif()

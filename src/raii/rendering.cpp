@@ -54,4 +54,10 @@ pipeline::pipeline(raw::pipeline& raw, raw::device& dev) noexcept : raw_{&raw, d
 [[nodiscard]] pipeline::operator raw::pipeline&() noexcept {
     return get();
 }
+
+shader_module::deleter::deleter(raw::device& dev) noexcept : dev_{std::ref(dev)} {}
+
+void shader_module::deleter::operator()(raw::shader_module* ptr) noexcept {
+    vkDestroyShaderModule(&dev_.get(), ptr, nullptr);
+}
 }  // namespace hgn::raii

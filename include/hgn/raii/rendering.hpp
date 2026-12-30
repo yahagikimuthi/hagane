@@ -82,11 +82,9 @@ class pipeline final {
 class shader_module final {
     class deleter final {
       public:
-        explicit deleter(raw::device& dev) noexcept : dev_{std::ref(dev)} {}
+        explicit deleter(raw::device& dev) noexcept;
 
-        void operator()(raw::shader_module* ptr) noexcept {
-            vkDestroyShaderModule(&dev_.get(), ptr, nullptr);
-        }
+        void operator()(raw::shader_module* ptr) noexcept;
 
       private:
         std::reference_wrapper<raw::device> dev_;

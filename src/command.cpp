@@ -15,12 +15,9 @@
 
 #include "hgn/command.hpp"
 
-#include <array>
-#include <cstddef>
 #include <cstdint>
 #include <expected>
 #include <functional>
-#include <ranges>
 
 #include <vulkan/vulkan.h>
 
@@ -29,7 +26,6 @@
 #include "hgn/builder/command/buffer_barrier.hpp"
 #include "hgn/builder/command/image_barrier.hpp"
 #include "hgn/compute.hpp"
-#include "hgn/descriptor.hpp"
 #include "hgn/enums.hpp"
 #include "hgn/image.hpp"
 #include "hgn/raw/raw.hpp"
@@ -78,29 +74,6 @@ void command_buffer::bind_index_buffer(buffer& buffer) noexcept {
     vkCmdBindIndexBuffer(&get(), &buffer.get(), 0, VK_INDEX_TYPE_UINT32);
 }
 
-template <std::size_t N>
-void command_buffer::bind_descriptor_sets(
-    pipeline_layout&              layout,
-    std::array<descriptor_set, N> sets,
-    const pipeline_bind_point     point,
-    const std::uint32_t           first_set
-) noexcept {
-    auto raws = std::array<raw::descriptor_set*, N>{};
-
-    for (const auto& [raw, set] : std::views::zip(raws, sets)) raw = &set.get();
-
-    vkCmdBindDescriptorSets(
-        &get(),
-        static_cast<VkPipelineBindPoint>(point),
-        &layout.get(),
-        first_set,
-        static_cast<std::uint32_t>(N),
-        raws.data(),
-        0,
-        nullptr
-    );
-}
-
 void command_buffer::cpy_buffer_to_image(
     buffer& buffer, image& image, std::uint32_t width, std::uint32_t height
 ) noexcept {
@@ -124,20 +97,6 @@ void command_buffer::cpy_buffer(buffer& from, buffer& to) noexcept {
     region.size = from.size();
 
     vkCmdCopyBuffer(&get(), &from.get(), &to.get(), 1, &region);
-}
-
-template <typename T>
-void command_buffer::push_constants(
-    pipeline_layout& layout, const shader_stage_flag_bits flag, const T& constant
-) noexcept {
-    vkCmdPushConstants(
-        &get(),
-        &layout.get(),
-        static_cast<VkShaderStageFlagBits>(flag),
-        0,
-        sizeof(constant),
-        &constant
-    );
 }
 
 void command_buffer::draw(

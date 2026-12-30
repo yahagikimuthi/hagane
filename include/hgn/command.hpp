@@ -20,6 +20,7 @@
 #include <cstdint>
 #include <expected>
 #include <functional>
+#include <ranges>
 
 #include <vulkan/vulkan.h>
 
@@ -64,7 +65,22 @@ class command_buffer final {
         std::array<descriptor_set, N> sets,
         const pipeline_bind_point     point,
         const std::uint32_t           first_set = 0
-    ) noexcept;
+    ) noexcept {
+        auto raws = std::array<raw::descriptor_set*, N>{};
+
+        for (const auto& [raw, set] : std::views::zip(raws, sets)) raw = &set.get();
+
+        vkCmdBindDescriptorSets(
+            &get(),
+            static_cast<VkPipelineBindPoint>(point),
+            &layout.get(),
+            first_set,
+            static_cast<std::uint32_t>(N),
+            raws.data(),
+            0,
+            nullptr
+        );
+    }
 
     void cpy_buffer_to_image(
         buffer& buffer, image& image, std::uint32_t width, std::uint32_t height
@@ -75,7 +91,16 @@ class command_buffer final {
     template <typename T>
     void push_constants(
         pipeline_layout& layout, const shader_stage_flag_bits flag, const T& constant
-    ) noexcept;
+    ) noexcept {
+        vkCmdPushConstants(
+            &get(),
+            &layout.get(),
+            static_cast<VkShaderStageFlagBits>(flag),
+            0,
+            sizeof(constant),
+            &constant
+        );
+    }
 
     void draw(
         const std::uint32_t vertex_count,

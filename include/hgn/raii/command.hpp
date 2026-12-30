@@ -35,9 +35,9 @@ class allocator final {
     auto operator=(allocator&&) && noexcept -> allocator&   = delete;
     ~allocator() noexcept                                   = default;
 
-    [[nodiscard]] auto get() noexcept -> raw::allocator& { return *raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::allocator&;
 
-    [[nodiscard]] operator raw::allocator&() noexcept { return get(); }
+    [[nodiscard]] operator raw::allocator&() noexcept;
 
   private:
     using deleter =

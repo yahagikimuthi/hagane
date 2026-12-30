@@ -13,4 +13,18 @@
 // You should have received a copy of the GNU General Public License along with hagane. If not, see
 // <https://www.gnu.org/licenses/>.
 
-namespace hgn::raii {}
+#include "hgn/raii/command.hpp"
+
+#include "hgn/raw/raw.hpp"
+
+namespace hgn::raii {
+allocator::allocator(raw::allocator& raw) noexcept : raw_{&raw} {}
+
+[[nodiscard]] auto allocator::get() noexcept -> raw::allocator& {
+    return *raw_;
+}
+
+[[nodiscard]] allocator::operator raw::allocator&() noexcept {
+    return get();
+}
+}  // namespace hgn::raii

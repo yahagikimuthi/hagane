@@ -16,7 +16,9 @@
 #include "hgn/builder/allocator/buffer.hpp"
 
 #include <cstdint>
+#include <expected>
 #include <functional>
+#include <memory>
 
 #include <hgn/third_parties/vk_mem_alloc.h>
 #include <vulkan/vulkan.h>

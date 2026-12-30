@@ -71,4 +71,10 @@ shader_module::shader_module(raw::shader_module& raw, raw::device& dev) noexcept
 [[nodiscard]] shader_module::operator raw::shader_module&() noexcept {
     return get();
 }
+
+descriptor_set_layout::deleter::deleter(raw::device& dev) noexcept : dev_{std::ref(dev)} {}
+
+void descriptor_set_layout::deleter::operator()(raw::descriptor_set_layout* ptr) noexcept {
+    vkDestroyDescriptorSetLayout(&dev_.get(), ptr, nullptr);
+}
 }  // namespace hgn::raii

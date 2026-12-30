@@ -15,12 +15,9 @@
 
 #pragma once
 
-#include <cstdint>
 #include <expected>
 #include <functional>
 #include <span>
-
-#include <vulkan/vulkan.h>
 
 #include "hgn/builder/device/descriptor.hpp"
 #include "hgn/builder/device/descriptor_pool.hpp"
@@ -42,160 +39,47 @@
 namespace hgn {
 class device final {
   public:
-    device(raw::device& raw, raw::physical_device& physical) noexcept
-        : raw_{raw}, physical_{std::ref(physical)} {}
+    device(raw::device& raw, raw::physical_device& physical) noexcept;
 
-    [[nodiscard]] auto get_queue(const queue_family& family) noexcept -> queue {
-        // 指定されたキューファミリーの0番キューを取得する
-        auto* raw = static_cast<raw::queue*>(nullptr);
-        vkGetDeviceQueue(&get(), family.index(), 0, &raw);
-        return queue{*raw};
-    }
+    [[nodiscard]] auto get_queue(const queue_family& family) noexcept -> queue;
 
-    [[nodiscard]] auto create_semaphore() noexcept -> std::expected<semaphore, result> {
-        auto info  = VkSemaphoreCreateInfo{};
-        info.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
-        // 他の値であるpNextとflagsは基本的にnullptr, 0で十分
+    [[nodiscard]] auto create_semaphore() noexcept -> std::expected<semaphore, result>;
 
-        auto* raw = static_cast<raw::semaphore*>(nullptr);
-        return to_expected(vkCreateSemaphore(&get(), &info, nullptr, &raw))
-            .transform([&]() noexcept -> semaphore { return semaphore{*raw, get()}; });
-    }
-
-    [[nodiscard]] auto create_fence() noexcept -> std::expected<fence, result> {
-        auto info  = VkFenceCreateInfo{};
-        info.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
-        // flagsは0の場合、初期化時にGPU処理が終了する保証がないため、最初の描画で待機する可能性がある
-        // 以下の定数を入力した場合、同期が終了した状態で生成されるため、待機することがない
-        info.flags = VK_FENCE_CREATE_SIGNALED_BIT;
-
-        auto* raw = static_cast<raw::fence*>(nullptr);
-        return to_expected(vkCreateFence(&get(), &info, nullptr, &raw))
-            .transform([&]() noexcept -> fence { return fence{*raw, get()}; });
-    }
+    [[nodiscard]] auto create_fence() noexcept -> std::expected<fence, result>;
 
     [[nodiscard]] auto get_swapchain_creator(surface_khr& surface
-    ) noexcept -> swapchain_khr_creator {
-        return {physical_, get(), surface.get()};
-    }
+    ) noexcept -> swapchain_khr_creator;
 
     [[nodiscard]] auto create_command_pool(const queue_family& family
-    ) noexcept -> std::expected<command_pool, result> {
-        auto info  = VkCommandPoolCreateInfo{};
-        info.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
+    ) noexcept -> std::expected<command_pool, result>;
 
-        // この定数はプールを再利用することを示す
-        // 再利用しない場合はTRANSIENT_BITを指定する
-        // 他にも、PROTECTED_BITは著作権保護コンテンツなど保護メモリを扱う場合に指定する
-        info.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
-
-        info.queueFamilyIndex = family.index();
-
-        auto* raw = static_cast<raw::command_pool*>(nullptr);
-        return to_expected(vkCreateCommandPool(&get(), &info, nullptr, &raw))
-            .transform([&]() noexcept -> command_pool { return command_pool{*raw, get()}; });
-    }
-
-    [[nodiscard]] auto get_image_view_creator() noexcept -> image_view_creator {
-        return image_view_creator{get()};
-    }
+    [[nodiscard]] auto get_image_view_creator() noexcept -> image_view_creator;
 
     [[nodiscard]] auto create_shader(const std::span<const char> codes
-    ) noexcept -> std::expected<shader_module, result> {
-        auto info     = VkShaderModuleCreateInfo{};
-        info.sType    = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
-        info.codeSize = codes.size();
+    ) noexcept -> std::expected<shader_module, result>;
 
-        // charとunsigned intのビット再解釈は厳密エイリアス規則の例外
-        info.pCode = reinterpret_cast<const std::uint32_t*>(codes.data());  // NOLINT
+    [[nodiscard]] auto get_pipeline_layout_creator() noexcept -> pipeline_layout_creator;
 
-        auto* raw = static_cast<raw::shader_module*>(nullptr);
-        return to_expected(vkCreateShaderModule(&get(), &info, nullptr, &raw))
-            .transform([&]() noexcept -> shader_module { return shader_module{*raw, get()}; });
-    }
-
-    [[nodiscard]] auto get_pipeline_layout_creator() noexcept -> pipeline_layout_creator {
-        return pipeline_layout_creator{get()};
-    }
-
-    [[nodiscard]] auto get_graphics_pipeline_creator() noexcept -> graphics_pipeline_creator {
-        return graphics_pipeline_creator{get()};
-    }
+    [[nodiscard]] auto get_graphics_pipeline_creator() noexcept -> graphics_pipeline_creator;
 
     [[nodiscard]] auto create_compute_pipeline(
         pipeline_layout& layout, shader_module& compute_shader
-    ) noexcept -> std::expected<compute_pipeline, result> {
-        auto shader_info   = VkPipelineShaderStageCreateInfo{};  // NOLINT
-        shader_info.sType  = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-        shader_info.stage  = VK_SHADER_STAGE_COMPUTE_BIT;
-        shader_info.module = &compute_shader.get();
-        shader_info.pName  = "main";
-
-        auto info               = VkComputePipelineCreateInfo{};  // NOLINT
-        info.sType              = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO;
-        info.stage              = shader_info;
-        info.layout             = &layout.get();
-        info.basePipelineHandle = nullptr;
-        info.basePipelineIndex  = -1;
-
-        auto* raw = static_cast<raw::pipeline*>(nullptr);
-        return to_expected(vkCreateComputePipelines(&get(), nullptr, 1, &info, nullptr, &raw))
-            .transform([&]() noexcept -> compute_pipeline { return {*raw, get()}; });
-    }
+    ) noexcept -> std::expected<compute_pipeline, result>;
 
     [[nodiscard]] auto get_descriptor_set_layout_creator() noexcept
-        -> descriptor_set_layout_creator {
-        return descriptor_set_layout_creator{get()};
-    }
+        -> descriptor_set_layout_creator;
 
-    [[nodiscard]] auto get_descriptor_pool_creator() noexcept -> descriptor_pool_creator {
-        return descriptor_pool_creator{get()};
-    }
+    [[nodiscard]] auto get_descriptor_pool_creator() noexcept -> descriptor_pool_creator;
 
-    [[nodiscard]] auto create_sampler() noexcept -> std::expected<sampler, result> {
-        auto info  = VkSamplerCreateInfo{};
-        info.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
+    [[nodiscard]] auto create_sampler() noexcept -> std::expected<sampler, result>;
 
-        info.magFilter  = VK_FILTER_LINEAR;
-        info.minFilter  = VK_FILTER_LINEAR;
-        info.mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR;
+    [[nodiscard]] auto wait_idle() noexcept -> std::expected<void, result>;
 
-        info.addressModeU = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
-        info.addressModeV = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
-        info.addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
+    [[nodiscard]] auto get() noexcept -> raw::device&;
 
-        info.anisotropyEnable = VK_FALSE;
-        info.maxAnisotropy    = get_physical_property().limits.maxSamplerAnisotropy;
-        info.mipLodBias       = 0.f;
-        info.minLod           = 0.f;
-        info.maxLod           = 0.f;
-
-        info.borderColor             = VK_BORDER_COLOR_INT_OPAQUE_BLACK;
-        info.unnormalizedCoordinates = VK_FALSE;
-
-        info.compareEnable = VK_FALSE;
-        info.compareOp     = VK_COMPARE_OP_ALWAYS;
-
-        auto* raw = static_cast<raw::sampler*>(nullptr);
-        return to_expected(vkCreateSampler(&get(), &info, nullptr, &raw))
-            .transform([&]() noexcept -> sampler { return sampler{*raw, get()}; });
-    }
-
-    [[nodiscard]] auto wait_idle() noexcept -> std::expected<void, result> {
-        return to_expected(vkDeviceWaitIdle(&get()));
-    }
-
-    [[nodiscard]] auto get() noexcept -> raw::device& { return raw_; }
-
-    [[nodiscard]] auto init_physical() noexcept -> raw::physical_device& { return physical_; }
+    [[nodiscard]] auto init_physical() noexcept -> raw::physical_device&;
 
   private:
-    [[nodiscard]] auto get_physical_property() noexcept -> VkPhysicalDeviceProperties {
-        auto property = VkPhysicalDeviceProperties{};
-        vkGetPhysicalDeviceProperties(&physical_.get(), &property);
-        return property;
-    }
-
     raii::device                                 raw_;
     std::reference_wrapper<raw::physical_device> physical_;
 };

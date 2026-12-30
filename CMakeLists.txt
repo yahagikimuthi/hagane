@@ -40,6 +40,7 @@ add_library(hgn STATIC
     src/compute.cpp
     src/descriptor_pool.cpp
     src/descriptor.cpp
+    src/device.cpp
 )
 
 add_library(hgn::hgn ALIAS hgn)

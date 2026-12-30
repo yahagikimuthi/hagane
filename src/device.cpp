@@ -1,0 +1,196 @@
+// This file is part of hagane.
+
+// Copyright © 2026 yahagikimuthi
+
+// hagane is free software: you can redistribute it and/or modify it under the terms of the GNU
+// General Public License as published by the Free Software Foundation, either version 3 of the
+// License, or (at your option) any later version.
+
+// hagane is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+// the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+// Public License for more details.
+
+// You should have received a copy of the GNU General Public License along with hagane. If not, see
+// <https://www.gnu.org/licenses/>.
+
+#include "hgn/device.hpp"
+
+#include <cstdint>
+#include <expected>
+#include <functional>
+#include <span>
+
+#include <vulkan/vulkan.h>
+
+#include "hgn/builder/device/descriptor.hpp"
+#include "hgn/builder/device/descriptor_pool.hpp"
+#include "hgn/builder/device/image_view.hpp"
+#include "hgn/builder/device/pipeline.hpp"
+#include "hgn/builder/device/pipeline_layout.hpp"
+#include "hgn/builder/device/swapchain.hpp"
+#include "hgn/command.hpp"
+#include "hgn/compute.hpp"
+#include "hgn/enums.hpp"
+#include "hgn/image.hpp"
+#include "hgn/queue.hpp"
+#include "hgn/raii/hardware.hpp"
+#include "hgn/raw/raw.hpp"
+#include "hgn/rendering.hpp"
+#include "hgn/surface.hpp"
+#include "hgn/sync.hpp"
+
+namespace hgn {
+device::device(raw::device& raw, raw::physical_device& physical) noexcept
+    : raw_{raw}, physical_{std::ref(physical)} {}
+
+[[nodiscard]] auto device::get_queue(const queue_family& family) noexcept -> queue {
+    // 指定されたキューファミリーの0番キューを取得する
+    auto* raw = static_cast<raw::queue*>(nullptr);
+    vkGetDeviceQueue(&get(), family.index(), 0, &raw);
+    return queue{*raw};
+}
+
+[[nodiscard]] auto device::create_semaphore() noexcept -> std::expected<semaphore, result> {
+    auto info  = VkSemaphoreCreateInfo{};
+    info.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
+    // 他の値であるpNextとflagsは基本的にnullptr, 0で十分
+
+    auto* raw = static_cast<raw::semaphore*>(nullptr);
+    return to_expected(vkCreateSemaphore(&get(), &info, nullptr, &raw))
+        .transform([&]() noexcept -> semaphore { return semaphore{*raw, get()}; });
+}
+
+[[nodiscard]] auto device::create_fence() noexcept -> std::expected<fence, result> {
+    auto info  = VkFenceCreateInfo{};
+    info.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
+    // flagsは0の場合、初期化時にGPU処理が終了する保証がないため、最初の描画で待機する可能性がある
+    // 以下の定数を入力した場合、同期が終了した状態で生成されるため、待機することがない
+    info.flags = VK_FENCE_CREATE_SIGNALED_BIT;
+
+    auto* raw = static_cast<raw::fence*>(nullptr);
+    return to_expected(vkCreateFence(&get(), &info, nullptr, &raw))
+        .transform([&]() noexcept -> fence { return fence{*raw, get()}; });
+}
+
+[[nodiscard]] auto device::get_swapchain_creator(surface_khr& surface
+) noexcept -> swapchain_khr_creator {
+    return {physical_, get(), surface.get()};
+}
+
+[[nodiscard]] auto device::create_command_pool(const queue_family& family
+) noexcept -> std::expected<command_pool, result> {
+    auto info  = VkCommandPoolCreateInfo{};
+    info.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
+
+    // この定数はプールを再利用することを示す
+    // 再利用しない場合はTRANSIENT_BITを指定する
+    // 他にも、PROTECTED_BITは著作権保護コンテンツなど保護メモリを扱う場合に指定する
+    info.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
+
+    info.queueFamilyIndex = family.index();
+
+    auto* raw = static_cast<raw::command_pool*>(nullptr);
+    return to_expected(vkCreateCommandPool(&get(), &info, nullptr, &raw))
+        .transform([&]() noexcept -> command_pool { return command_pool{*raw, get()}; });
+}
+
+[[nodiscard]] auto device::get_image_view_creator() noexcept -> image_view_creator {
+    return image_view_creator{get()};
+}
+
+[[nodiscard]] auto device::create_shader(const std::span<const char> codes
+) noexcept -> std::expected<shader_module, result> {
+    auto info     = VkShaderModuleCreateInfo{};
+    info.sType    = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
+    info.codeSize = codes.size();
+
+    // charとunsigned intのビット再解釈は厳密エイリアス規則の例外
+    info.pCode = reinterpret_cast<const std::uint32_t*>(codes.data());  // NOLINT
+
+    auto* raw = static_cast<raw::shader_module*>(nullptr);
+    return to_expected(vkCreateShaderModule(&get(), &info, nullptr, &raw))
+        .transform([&]() noexcept -> shader_module { return shader_module{*raw, get()}; });
+}
+
+[[nodiscard]] auto device::get_pipeline_layout_creator() noexcept -> pipeline_layout_creator {
+    return pipeline_layout_creator{get()};
+}
+
+[[nodiscard]] auto device::get_graphics_pipeline_creator() noexcept -> graphics_pipeline_creator {
+    return graphics_pipeline_creator{get()};
+}
+
+[[nodiscard]] auto device::create_compute_pipeline(
+    pipeline_layout& layout, shader_module& compute_shader
+) noexcept -> std::expected<compute_pipeline, result> {
+    auto shader_info   = VkPipelineShaderStageCreateInfo{};  // NOLINT
+    shader_info.sType  = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+    shader_info.stage  = VK_SHADER_STAGE_COMPUTE_BIT;
+    shader_info.module = &compute_shader.get();
+    shader_info.pName  = "main";
+
+    auto info               = VkComputePipelineCreateInfo{};  // NOLINT
+    info.sType              = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO;
+    info.stage              = shader_info;
+    info.layout             = &layout.get();
+    info.basePipelineHandle = nullptr;
+    info.basePipelineIndex  = -1;
+
+    auto* raw = static_cast<raw::pipeline*>(nullptr);
+    return to_expected(vkCreateComputePipelines(&get(), nullptr, 1, &info, nullptr, &raw))
+        .transform([&]() noexcept -> compute_pipeline { return {*raw, get()}; });
+}
+
+[[nodiscard]] auto device::get_descriptor_set_layout_creator() noexcept
+    -> descriptor_set_layout_creator {
+    return descriptor_set_layout_creator{get()};
+}
+
+[[nodiscard]] auto device::get_descriptor_pool_creator() noexcept -> descriptor_pool_creator {
+    return descriptor_pool_creator{get()};
+}
+
+[[nodiscard]] auto device::create_sampler() noexcept -> std::expected<sampler, result> {
+    auto property = VkPhysicalDeviceProperties{};
+    vkGetPhysicalDeviceProperties(&physical_.get(), &property);
+
+    auto info  = VkSamplerCreateInfo{};
+    info.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
+
+    info.magFilter  = VK_FILTER_LINEAR;
+    info.minFilter  = VK_FILTER_LINEAR;
+    info.mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR;
+
+    info.addressModeU = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
+    info.addressModeV = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
+    info.addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
+
+    info.anisotropyEnable = VK_FALSE;
+    info.maxAnisotropy    = property.limits.maxSamplerAnisotropy;
+    info.mipLodBias       = 0.f;
+    info.minLod           = 0.f;
+    info.maxLod           = 0.f;
+
+    info.borderColor             = VK_BORDER_COLOR_INT_OPAQUE_BLACK;
+    info.unnormalizedCoordinates = VK_FALSE;
+
+    info.compareEnable = VK_FALSE;
+    info.compareOp     = VK_COMPARE_OP_ALWAYS;
+
+    auto* raw = static_cast<raw::sampler*>(nullptr);
+    return to_expected(vkCreateSampler(&get(), &info, nullptr, &raw))
+        .transform([&]() noexcept -> sampler { return sampler{*raw, get()}; });
+}
+
+[[nodiscard]] auto device::wait_idle() noexcept -> std::expected<void, result> {
+    return to_expected(vkDeviceWaitIdle(&get()));
+}
+
+[[nodiscard]] auto device::get() noexcept -> raw::device& {
+    return raw_;
+}
+
+[[nodiscard]] auto device::init_physical() noexcept -> raw::physical_device& {
+    return physical_;
+}
+}  // namespace hgn

@@ -71,4 +71,15 @@ image_view::deleter::deleter(raw::device& dev) noexcept : dev_{std::ref(dev)} {}
 void image_view::deleter::operator()(raw::image_view* ptr) noexcept {
     vkDestroyImageView(&dev_.get(), ptr, nullptr);
 }
+
+image_view::image_view(raw::image_view& raw, raw::device& dev) noexcept
+    : raw_{&raw, deleter{dev}} {}
+
+[[nodiscard]] auto image_view::get() noexcept -> raw::image_view& {
+    return *raw_;
+}
+
+[[nodiscard]] image_view::operator raw::image_view&() noexcept {
+    return get();
+}
 }  // namespace hgn::raii

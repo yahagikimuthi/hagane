@@ -96,7 +96,7 @@ class image_view final {
     };
 
   public:
-    image_view(raw::image_view& raw, raw::device& dev) noexcept : raw_{&raw, deleter{dev}} {}
+    image_view(raw::image_view& raw, raw::device& dev) noexcept;
 
     image_view(const image_view&) noexcept                    = delete;
     auto operator=(const image_view&) noexcept -> image_view& = delete;
@@ -105,9 +105,9 @@ class image_view final {
     auto operator=(image_view&&) && noexcept -> image_view&   = delete;
     ~image_view() noexcept                                    = default;
 
-    [[nodiscard]] auto get() noexcept -> raw::image_view& { return *raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::image_view&;
 
-    [[nodiscard]] operator raw::image_view&() noexcept { return get(); }
+    [[nodiscard]] operator raw::image_view&() noexcept;
 
   private:
     std::unique_ptr<raw::image_view, deleter> raw_;

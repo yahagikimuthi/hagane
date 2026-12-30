@@ -125,7 +125,7 @@ class sampler final {
     };
 
   public:
-    sampler(raw::sampler& raw, raw::device& dev) noexcept : raw_{&raw, deleter{dev}} {}
+    sampler(raw::sampler& raw, raw::device& dev) noexcept;
 
     sampler(const sampler&) noexcept                    = delete;
     auto operator=(const sampler&) noexcept -> sampler& = delete;
@@ -134,9 +134,9 @@ class sampler final {
     auto operator=(sampler&&) && noexcept -> sampler&   = delete;
     ~sampler() noexcept                                 = default;
 
-    [[nodiscard]] auto get() noexcept -> raw::sampler& { return *raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::sampler&;
 
-    [[nodiscard]] operator raw::sampler&() noexcept { return get(); }
+    [[nodiscard]] operator raw::sampler&() noexcept;
 
   private:
     std::unique_ptr<raw::sampler, deleter> raw_;

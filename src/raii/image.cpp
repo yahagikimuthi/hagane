@@ -88,4 +88,14 @@ sampler::deleter::deleter(raw::device& dev) noexcept : dev_{std::ref(dev)} {}
 void sampler::deleter::operator()(raw::sampler* ptr) noexcept {
     vkDestroySampler(&dev_.get(), ptr, nullptr);
 }
+
+sampler::sampler(raw::sampler& raw, raw::device& dev) noexcept : raw_{&raw, deleter{dev}} {}
+
+[[nodiscard]] auto sampler::get() noexcept -> raw::sampler& {
+    return *raw_;
+}
+
+[[nodiscard]] sampler::operator raw::sampler&() noexcept {
+    return get();
+}
 }  // namespace hgn::raii

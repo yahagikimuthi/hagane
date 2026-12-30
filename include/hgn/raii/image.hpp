@@ -70,8 +70,7 @@ class image final {
     };
 
   public:
-    image(raw::image& raw, raw::allocator& allocator, raw::allocation& alloc) noexcept
-        : raw_{&raw, {allocator, alloc}} {}
+    image(raw::image& raw, raw::allocator& allocator, raw::allocation& alloc) noexcept;
 
     image(const image&) noexcept                    = delete;
     auto operator=(const image&) noexcept -> image& = delete;
@@ -80,9 +79,9 @@ class image final {
     auto operator=(image&&) && noexcept -> image&   = delete;
     ~image() noexcept                               = default;
 
-    [[nodiscard]] auto get() noexcept -> raw::image& { return *raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::image&;
 
-    [[nodiscard]] operator raw::image&() noexcept { return get(); }
+    [[nodiscard]] operator raw::image&() noexcept;
 
   private:
     std::unique_ptr<raw::image, deleter> raw_;

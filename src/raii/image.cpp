@@ -54,4 +54,15 @@ image::deleter::deleter(raw::allocator& allocator, raw::allocation& allocation) 
 void image::deleter::operator()(raw::image* ptr) noexcept {
     vmaDestroyImage(&allocator_.get(), ptr, &allocation_.get());
 }
+
+image::image(raw::image& raw, raw::allocator& allocator, raw::allocation& alloc) noexcept
+    : raw_{&raw, {allocator, alloc}} {}
+
+[[nodiscard]] auto image::get() noexcept -> raw::image& {
+    return *raw_;
+}
+
+[[nodiscard]] image::operator raw::image&() noexcept {
+    return get();
+}
 }  // namespace hgn::raii

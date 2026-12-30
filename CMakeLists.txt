@@ -1,21 +1,23 @@
 cmake_minimum_required(VERSION 3.30)
 
 project(hgn
-   LANGUAGES CXX
+LANGUAGES CXX
 )
 
 set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF) # GNU拡張を無効化（標準準拠）
+set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(Vulkan REQUIRED)
+
+file(GLOB_RECURSE MAIN_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 
 add_library(hgn STATIC src/vk_mem_alloc.cpp)
 add_library(hgn::hgn ALIAS hgn)
 
 target_include_directories(hgn PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
+${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
 target_link_libraries(hgn PUBLIC
@@ -55,9 +57,7 @@ if(PROJECT_IS_TOP_LEVEL)
         $<$<CONFIG:Debug>:-fsanitize=address,undefined,float-divide-by-zero,float-cast-overflow>
     )
 
-    file(GLOB_RECURSE MAIN_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
-
-    target_sources(main.exe PRIVATE ${MAIN_SOURCES})
+    target_sources(main.exe PRIVATE src/main.cpp)
     target_link_libraries(main.exe PRIVATE
         hgn
     )

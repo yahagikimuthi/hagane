@@ -25,7 +25,7 @@
 namespace hgn::raii {
 class instance final {
   public:
-    explicit instance(raw::instance& raw) noexcept : raw_{&raw} {}
+    explicit instance(raw::instance& raw) noexcept;
 
     instance(const instance&) noexcept                    = delete;
     auto operator=(const instance&) noexcept -> instance& = delete;
@@ -34,15 +34,15 @@ class instance final {
     auto operator=(instance&&) && noexcept -> instance&   = delete;
     ~instance() noexcept                                  = default;
 
-    [[nodiscard]] auto get() noexcept -> raw::instance& { return *raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::instance&;
 
-    [[nodiscard]] operator raw::instance&() noexcept { return get(); }
+    [[nodiscard]] operator raw::instance&() noexcept;
 
   private:
-    std::unique_ptr<raw::instance, decltype([](raw::instance* ptr) noexcept -> void {
-                        vkDestroyInstance(ptr, nullptr);
-                    })>
-        raw_;
+    using deleter =
+        decltype([](raw::instance* ptr) noexcept -> void { vkDestroyInstance(ptr, nullptr); });
+
+    std::unique_ptr<raw::instance, deleter> raw_;
 };
 
 class surface_khr final {

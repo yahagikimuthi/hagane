@@ -15,4 +15,16 @@
 
 #include "hgn/raii/hardware.hpp"
 
-namespace hgn {}
+#include "hgn/raw/raw.hpp"
+
+namespace hgn::raii {
+instance::instance(raw::instance& raw) noexcept : raw_{&raw} {}
+
+[[nodiscard]] auto instance::get() noexcept -> raw::instance& {
+    return *raw_;
+}
+
+[[nodiscard]] instance::operator raw::instance&() noexcept {
+    return get();
+}
+}  // namespace hgn::raii

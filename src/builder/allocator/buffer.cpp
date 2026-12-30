@@ -60,16 +60,7 @@ auto buffer_creator::usage(const buffer_usage_flag_bits usage_bit) noexcept -> b
                )
     )
         .transform([&]() noexcept -> buffer {
-            auto* byte = static_cast<std::byte*>(alloc_info.pMappedData);
-
-            if (byte != nullptr) {
-                std::uninitialized_default_construct_n(
-                    static_cast<std::byte*>(alloc_info.pMappedData), alloc_info.size
-                );
-                return {*raw, allocator_.get(), *raw_allocation, {byte, alloc_info.size}};
-            }
-
-            return {*raw, allocator_.get(), *raw_allocation, {}};
+            return {*raw, allocator_, *raw_allocation, alloc_info};
         });
 }
 }  // namespace hgn

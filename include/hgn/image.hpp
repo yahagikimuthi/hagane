@@ -31,22 +31,15 @@ class image final {
         raw::allocator&          allocator,
         raw::allocation&         alloc,
         const VkImageCreateInfo& info
-    ) noexcept
-        : raw_{raw, allocator, alloc}, info_{info} {}
+    ) noexcept;
 
-    [[nodiscard]] auto format() const noexcept -> format {
-        return static_cast<enum format>(info_.format);
-    }
+    [[nodiscard]] auto format() const noexcept -> format;
 
-    [[nodiscard]] auto usage() const noexcept -> image_usage_flag_bits {
-        return static_cast<image_usage_flag_bits>(info_.usage);
-    }
+    [[nodiscard]] auto usage() const noexcept -> image_usage_flag_bits;
 
-    [[nodiscard]] auto extent() const noexcept -> extent2d {
-        return {.width = info_.extent.width, .height = info_.extent.height};
-    }
+    [[nodiscard]] auto extent() const noexcept -> extent2d;
 
-    [[nodiscard]] auto get() noexcept -> raw::image& { return raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::image&;
 
   private:
     raii::image       raw_;
@@ -55,11 +48,11 @@ class image final {
 
 class borrowed_image final {
   public:
-    explicit borrowed_image(raw::image& raw) noexcept : raw_{std::ref(raw)} {}
+    explicit borrowed_image(raw::image& raw) noexcept;
 
-    borrowed_image(image& img) noexcept : raw_{std::ref(img.get())} {}
+    borrowed_image(image& img) noexcept;
 
-    [[nodiscard]] auto get() noexcept -> raw::image& { return raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::image&;
 
   private:
     std::reference_wrapper<raw::image> raw_;
@@ -67,20 +60,15 @@ class borrowed_image final {
 
 class image_view final {
   public:
-    image_view(raw::image_view& raw, raw::device& dev, const VkImageViewCreateInfo& info) noexcept
-        : raw_{raw, dev}, info_{info} {}
+    image_view(raw::image_view& raw, raw::device& dev, const VkImageViewCreateInfo& info) noexcept;
 
-    [[nodiscard]] auto format() const noexcept -> format {
-        return static_cast<enum format>(info_.format);
-    }
+    [[nodiscard]] auto format() const noexcept -> format;
 
-    [[nodiscard]] auto aspect_mask() const noexcept -> image_aspect_flag_bits {
-        return static_cast<image_aspect_flag_bits>(info_.subresourceRange.aspectMask);
-    }
+    [[nodiscard]] auto aspect_mask() const noexcept -> image_aspect_flag_bits;
 
-    [[nodiscard]] auto image() const noexcept -> raw::image& { return *info_.image; }
+    [[nodiscard]] auto image() const noexcept -> raw::image&;
 
-    [[nodiscard]] auto get() noexcept -> raw::image_view& { return raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::image_view&;
 
   private:
     raii::image_view      raw_;
@@ -89,9 +77,9 @@ class image_view final {
 
 class sampler final {
   public:
-    sampler(raw::sampler& raw, raw::device& dev) noexcept : raw_{raw, dev} {}
+    sampler(raw::sampler& raw, raw::device& dev) noexcept;
 
-    [[nodiscard]] auto get() noexcept -> raw::sampler& { return raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::sampler&;
 
   private:
     raii::sampler raw_;

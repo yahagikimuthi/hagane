@@ -60,20 +60,11 @@ class descriptor_set_writer final {
 
 class descriptor_set_updator final {
   public:
-    descriptor_set_updator(raw::descriptor_set& set, raw::device& dev) noexcept
-        : set_{std::ref(set)}, dev_{std::ref(dev)} {}
+    descriptor_set_updator(raw::descriptor_set& set, raw::device& dev) noexcept;
 
-    [[nodiscard]] auto push_binding(const std::uint32_t binding) noexcept -> descriptor_set_writer {
-        return {
-            *this, writes_, buffer_infos_.emplace_back(), image_infos_.emplace_back(), binding, set_
-        };
-    }
+    [[nodiscard]] auto push_binding(const std::uint32_t binding) noexcept -> descriptor_set_writer;
 
-    void update() noexcept {
-        vkUpdateDescriptorSets(
-            &dev_.get(), static_cast<std::uint32_t>(writes_.size()), writes_.data(), 0, nullptr
-        );
-    }
+    void update() noexcept;
 
   private:
     std::vector<VkWriteDescriptorSet>           writes_;

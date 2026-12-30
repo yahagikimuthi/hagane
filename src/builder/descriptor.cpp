@@ -82,4 +82,20 @@ auto descriptor_set_writer::push() -> descriptor_set_updator& {
     vec.emplace_back(write_);
     return writer_;
 }
+
+descriptor_set_updator::descriptor_set_updator(raw::descriptor_set& set, raw::device& dev) noexcept
+    : set_{std::ref(set)}, dev_{std::ref(dev)} {}
+
+[[nodiscard]] auto descriptor_set_updator::push_binding(const std::uint32_t binding
+) noexcept -> descriptor_set_writer {
+    return {
+        *this, writes_, buffer_infos_.emplace_back(), image_infos_.emplace_back(), binding, set_
+    };
+}
+
+void descriptor_set_updator::update() noexcept {
+    vkUpdateDescriptorSets(
+        &dev_.get(), static_cast<std::uint32_t>(writes_.size()), writes_.data(), 0, nullptr
+    );
+}
 }  // namespace hgn

@@ -48,6 +48,7 @@ add_library(hgn STATIC
     src/rendering.cpp
     src/surface.cpp
     src/swapchain.cpp
+    src/sync.cpp
 )
 
 add_library(hgn::hgn ALIAS hgn)

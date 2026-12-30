@@ -15,11 +15,7 @@
 
 #pragma once
 
-#include <cstdint>
 #include <expected>
-#include <limits>
-
-#include <vulkan/vulkan.h>
 
 #include "hgn/enums.hpp"
 #include "hgn/raii/sync.hpp"
@@ -28,9 +24,9 @@
 namespace hgn {
 class semaphore final {
   public:
-    semaphore(raw::semaphore& raw, raw::device& dev) noexcept : raw_{raw, dev} {}
+    semaphore(raw::semaphore& raw, raw::device& dev) noexcept;
 
-    [[nodiscard]] auto get() noexcept -> raw::semaphore& { return raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::semaphore&;
 
   private:
     raii::semaphore raw_;
@@ -38,21 +34,13 @@ class semaphore final {
 
 class fence final {
   public:
-    fence(raw::fence& raw, raw::device& dev) noexcept : raw_{raw, dev} {}
+    fence(raw::fence& raw, raw::device& dev) noexcept;
 
-    [[nodiscard]] auto wait() noexcept -> std::expected<void, result> {
-        auto* ptr = &get();
-        return to_expected(vkWaitForFences(
-            &raw_.init_device(), 1, &ptr, VK_TRUE, std::numeric_limits<std::uint32_t>::max()
-        ));
-    }
+    [[nodiscard]] auto wait() noexcept -> std::expected<void, result>;
 
-    [[nodiscard]] auto reset() noexcept -> std::expected<void, result> {
-        auto* ptr = &get();
-        return to_expected(vkResetFences(&raw_.init_device(), 1, &ptr));
-    }
+    [[nodiscard]] auto reset() noexcept -> std::expected<void, result>;
 
-    [[nodiscard]] auto get() noexcept -> raw::fence& { return raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::fence&;
 
   private:
     raii::fence raw_;

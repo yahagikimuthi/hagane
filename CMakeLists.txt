@@ -33,6 +33,7 @@ add_library(hgn STATIC
     src/builder/device/swapchain.cpp
     src/builder/descriptor.cpp
     src/builder/queue.cpp
+    src/raii/image.cpp
 )
 
 add_library(hgn::hgn ALIAS hgn)

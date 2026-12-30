@@ -15,14 +15,8 @@
 
 #pragma once
 
-#include <cassert>
-#include <cstdint>
 #include <expected>
-#include <ranges>
 #include <vector>
-
-#include <hgn/third_parties/vk_mem_alloc.h>
-#include <vulkan/vulkan.h>
 
 #include "hgn/allocator.hpp"
 #include "hgn/device.hpp"
@@ -34,42 +28,13 @@
 namespace hgn {
 class instance final {
   public:
-    explicit instance(raw::instance& raw) noexcept : raw_{raw} {}
+    explicit instance(raw::instance& raw) noexcept;
 
-    // 物理デバイスの列挙
-    [[nodiscard]] auto get_physicals() noexcept
-        -> std::expected<std::vector<physical_device>, result> {
-        auto count = std::uint32_t{};
-        if (const auto res = vkEnumeratePhysicalDevices(&get(), &count, nullptr); res != VK_SUCCESS)
-            return to_unexpected(res);
+    [[nodiscard]] auto get_physicals() -> std::expected<std::vector<physical_device>, result>;
 
-        auto devices = std::vector<raw::physical_device*>(count);
-        if (const auto res = vkEnumeratePhysicalDevices(&get(), &count, devices.data());
-            res != VK_SUCCESS)
-            return to_unexpected(res);
+    [[nodiscard]] auto create_allocator(device& dev) -> std::expected<allocator, result>;
 
-        return devices |
-               std::views::transform([](raw::physical_device* ptr) noexcept -> physical_device {
-                   return physical_device{*ptr};
-               }) |
-               std::ranges::to<std::vector>();
-    }
-
-    [[nodiscard]] auto create_allocator(device& dev) noexcept -> std::expected<allocator, result> {
-        auto info = VmaAllocatorCreateInfo{};
-
-        info.vulkanApiVersion = VK_API_VERSION_1_3;
-        info.instance         = &get();
-        info.physicalDevice   = &dev.init_physical();
-        info.device           = &dev.get();
-
-        auto* raw = static_cast<raw::allocator*>(nullptr);
-        return to_expected(vmaCreateAllocator(&info, &raw)).transform([&]() noexcept -> allocator {
-            return allocator{*raw};
-        });
-    }
-
-    [[nodiscard]] auto get() noexcept -> raw::instance& { return raw_.get(); }
+    [[nodiscard]] auto get() noexcept -> raw::instance&;
 
   private:
     raii::instance raw_;

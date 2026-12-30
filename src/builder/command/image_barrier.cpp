@@ -23,4 +23,63 @@
 #include "hgn/image.hpp"
 #include "hgn/raw/raw.hpp"
 
-namespace hgn {}
+namespace hgn {
+image_barrier_executor::image_barrier_executor(
+    raw::command_buffer& cmd, borrowed_image image
+) noexcept
+    : cmd_{std::ref(cmd)} {
+    info_.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
+    info_.image = &image.get();
+
+    // キューファミリー間の所有権行こうを行う場合の移行元のインデックスを指定
+    info_.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+    // 移行先のインデックス。なお、同じキューファミリ内で処理するならIGNOREDを指定
+    info_.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+    // 例えば、Transferで読み込んだ画像をGraphicsに移行するときに使う
+
+    // 画像に対し、どのミップマップレベル、どのレイヤー、どのカラー深度アスペクト
+    // に対してバリアを適用するかを指定する
+    info_.subresourceRange.baseMipLevel = 0;  // 基準ミップマップ(元画像サイズは0)
+    info_.subresourceRange.levelCount   = 1;  // ミップマップレベルの指定
+    info_.subresourceRange.baseArrayLayer = 0;  // 画像が配列なら開始インデックスを指定
+    info_.subresourceRange.layerCount = 1;  // いくつのレイヤーを対象にするかを指定
+}
+
+auto image_barrier_executor::layout(const image_layout olds, const image_layout news) noexcept
+    -> image_barrier_executor& {
+    info_.oldLayout = static_cast<VkImageLayout>(olds);
+    info_.newLayout = static_cast<VkImageLayout>(news);
+    return *this;
+}
+
+auto image_barrier_executor::aspect_mask(const image_aspect_flag_bits aspect
+) noexcept -> image_barrier_executor& {
+    info_.subresourceRange.aspectMask = static_cast<VkImageAspectFlagBits>(aspect);
+    return *this;
+}
+
+auto image_barrier_executor::access_mask(
+    const access_flag_bits src, const access_flag_bits dst
+) noexcept -> image_barrier_executor& {
+    info_.srcAccessMask = static_cast<VkAccessFlagBits>(src);
+    info_.dstAccessMask = static_cast<VkAccessFlagBits>(dst);
+    return *this;
+}
+
+void image_barrier_executor::barrier(
+    const pipeline_stage_flag_bits src, const pipeline_stage_flag_bits dst
+) noexcept {
+    vkCmdPipelineBarrier(
+        &cmd_.get(),
+        static_cast<VkPipelineStageFlagBits>(src),
+        static_cast<VkPipelineStageFlagBits>(dst),
+        0,
+        0,
+        nullptr,
+        0,
+        nullptr,
+        1,
+        &info_
+    );
+}
+}  // namespace hgn

@@ -11,7 +11,11 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(Vulkan REQUIRED)
 
-add_library(hgn STATIC src/vk_mem_alloc.cpp)
+add_library(hgn STATIC
+    src/vk_mem_alloc.cpp
+    src/hgn.cpp
+)
+
 add_library(hgn::hgn ALIAS hgn)
 
 target_include_directories(hgn PUBLIC

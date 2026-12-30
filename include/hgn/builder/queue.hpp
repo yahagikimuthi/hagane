@@ -18,7 +18,6 @@
 #include <cstdint>
 #include <expected>
 #include <functional>
-#include <optional>
 
 #include <vulkan/vulkan.h>
 
@@ -36,12 +35,12 @@ class present_executor final {
     }
 
     auto swapchain(swapchain_khr& swapchain) noexcept -> present_executor& {
-        swapchain_ = swapchain.get();
+        swapchain_ = &swapchain.get();
         return *this;
     }
 
     auto wait_semaphore(semaphore& semaphore) noexcept -> present_executor& {
-        wait_semaphore_ = semaphore.get();
+        wait_semaphore_ = &semaphore.get();
         return *this;
     }
 
@@ -51,17 +50,12 @@ class present_executor final {
     }
 
     auto present() noexcept -> std::expected<void, result> {
-        auto* p_swapchain = static_cast<raw::swapchain_khr*>(nullptr);
-        auto* p_semaphore = static_cast<raw::semaphore*>(nullptr);
-
-        if (swapchain_) {
-            p_swapchain          = &*swapchain_;
-            info_.pSwapchains    = &p_swapchain;
+        if (swapchain_ != nullptr) {
+            info_.pSwapchains    = &swapchain_;
             info_.swapchainCount = 1;
         }
-        if (wait_semaphore_) {
-            p_semaphore              = &*wait_semaphore_;
-            info_.pWaitSemaphores    = &p_semaphore;
+        if (wait_semaphore_ != nullptr) {
+            info_.pWaitSemaphores    = &wait_semaphore_;
             info_.waitSemaphoreCount = 1;
         }
 
@@ -73,8 +67,8 @@ class present_executor final {
   private:
     VkPresentInfoKHR                   info_{};
     std::uint32_t                      image_index_{};
-    std::optional<raw::swapchain_khr&> swapchain_;
-    std::optional<raw::semaphore&>     wait_semaphore_;
+    raw::swapchain_khr*                swapchain_{};
+    raw::semaphore*                    wait_semaphore_{};
     std::reference_wrapper<raw::queue> queue_;
 };
 
@@ -85,17 +79,17 @@ class submitter final {
     }
 
     auto command_buffer(command_buffer& buffer) noexcept -> submitter& {
-        cmd_buffer_ = buffer.get();
+        cmd_ = &buffer.get();
         return *this;
     }
 
     auto wait_semaphore(semaphore& wait) noexcept -> submitter& {
-        wait_ = wait.get();
+        wait_ = &wait.get();
         return *this;
     }
 
     auto signal_semaphore(semaphore& signal) noexcept -> submitter& {
-        signal_ = signal.get();
+        signal_ = &signal.get();
         return *this;
     }
 
@@ -112,36 +106,29 @@ class submitter final {
 
   private:
     [[nodiscard]] auto submit(raw::fence* fence) noexcept -> std::expected<void, result> {
-        auto wait_stage          = static_cast<std::uint32_t>(wait_stage_);
-        info_.pWaitDstStageMask  = &wait_stage;
-        auto* p_cmd_buffer       = static_cast<raw::command_buffer*>(nullptr);
-        auto* p_wait_semaphore   = static_cast<raw::semaphore*>(nullptr);
-        auto* p_signal_semaphore = static_cast<raw::semaphore*>(nullptr);
-
-        if (cmd_buffer_) {
-            p_cmd_buffer             = &*cmd_buffer_;
+        auto wait_stage         = static_cast<std::uint32_t>(wait_stage_);
+        info_.pWaitDstStageMask = &wait_stage;
+        if (cmd_ != nullptr) {
             info_.commandBufferCount = 1;
-            info_.pCommandBuffers    = &p_cmd_buffer;
+            info_.pCommandBuffers    = &cmd_;
         }
-        if (wait_) {
-            p_wait_semaphore         = &*wait_;
+        if (wait_ != nullptr) {
             info_.waitSemaphoreCount = 1;
-            info_.pWaitSemaphores    = &p_wait_semaphore;
+            info_.pWaitSemaphores    = &wait_;
         }
-        if (signal_) {
-            p_signal_semaphore         = &*signal_;
+        if (signal_ != nullptr) {
             info_.signalSemaphoreCount = 1;
-            info_.pSignalSemaphores    = &p_signal_semaphore;
+            info_.pSignalSemaphores    = &signal_;
         }
 
         return to_expected(vkQueueSubmit(&queue_.get(), 1, &info_, fence));
     }
 
-    VkSubmitInfo                        info_{};
-    std::optional<raw::command_buffer&> cmd_buffer_;
-    std::optional<raw::semaphore&>      wait_;
-    std::optional<raw::semaphore&>      signal_;
-    VkPipelineStageFlagBits             wait_stage_{};
-    std::reference_wrapper<raw::queue>  queue_;
+    VkSubmitInfo                       info_{};
+    raw::command_buffer*               cmd_{};
+    raw::semaphore*                    wait_{};
+    raw::semaphore*                    signal_{};
+    VkPipelineStageFlagBits            wait_stage_{};
+    std::reference_wrapper<raw::queue> queue_;
 };
 }  // namespace hgn

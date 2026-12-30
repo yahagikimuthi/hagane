@@ -33,7 +33,7 @@ class descriptor_pool_creator final {
         info_.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
     }
 
-    [[nodiscard]] auto push_type(const descriptor_type type, const std::uint32_t count) noexcept
+    [[nodiscard]] auto push_type(const descriptor_type type, const std::uint32_t count)
         -> descriptor_pool_creator& {
         sizes_.emplace_back(static_cast<VkDescriptorType>(type), count);
         return *this;

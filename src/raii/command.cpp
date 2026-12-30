@@ -17,6 +17,8 @@
 
 #include <functional>
 
+#include <vulkan/vulkan.h>
+
 #include "hgn/raw/raw.hpp"
 
 namespace hgn::raii {

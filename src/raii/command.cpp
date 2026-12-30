@@ -15,6 +15,8 @@
 
 #include "hgn/raii/command.hpp"
 
+#include <functional>
+
 #include "hgn/raw/raw.hpp"
 
 namespace hgn::raii {
@@ -26,5 +28,15 @@ allocator::allocator(raw::allocator& raw) noexcept : raw_{&raw} {}
 
 [[nodiscard]] allocator::operator raw::allocator&() noexcept {
     return get();
+}
+
+command_pool::deleter::deleter(raw::device& dev) noexcept : dev_{std::ref(dev)} {}
+
+void command_pool::deleter::operator()(raw::command_pool* ptr) noexcept {
+    vkDestroyCommandPool(&dev_.get(), ptr, nullptr);
+}
+
+[[nodiscard]] auto command_pool::deleter::device() noexcept -> raw::device& {
+    return dev_;
 }
 }  // namespace hgn::raii

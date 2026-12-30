@@ -19,7 +19,6 @@
 #include <memory>
 
 #include <hgn/third_parties/vk_mem_alloc.h>
-#include <vulkan/vulkan.h>
 
 #include "hgn/raw/raw.hpp"
 
@@ -48,13 +47,11 @@ class allocator final {
 class command_pool final {
     class deleter final {
       public:
-        explicit deleter(raw::device& dev) noexcept : dev_{std::ref(dev)} {}
+        explicit deleter(raw::device& dev) noexcept;
 
-        void operator()(raw::command_pool* ptr) noexcept {
-            vkDestroyCommandPool(&dev_.get(), ptr, nullptr);
-        }
+        void operator()(raw::command_pool* ptr) noexcept;
 
-        [[nodiscard]] auto device() noexcept -> raw::device& { return dev_; }
+        [[nodiscard]] auto device() noexcept -> raw::device&;
 
       private:
         std::reference_wrapper<raw::device> dev_;

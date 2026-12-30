@@ -34,7 +34,7 @@ class pipeline_layout_creator final {
         info_.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
     }
 
-    auto add_layout(descriptor_set_layout& layout) noexcept -> pipeline_layout_creator& {
+    auto add_layout(descriptor_set_layout& layout) -> pipeline_layout_creator& {
         layouts_.emplace_back(&layout.get());
         return *this;
     }

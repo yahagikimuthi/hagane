@@ -43,6 +43,7 @@ add_library(hgn STATIC
     src/device.cpp
     src/enums.cpp
     src/image.cpp
+    src/physical.cpp
 )
 
 add_library(hgn::hgn ALIAS hgn)

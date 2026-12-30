@@ -18,6 +18,11 @@
 #include <hgn/third_parties/vk_mem_alloc.h>
 #include <vulkan/vulkan.h>
 
+/**
+ * @file Define type alias of incomplete vulkan and vulkan memory allocator handler
+ *
+ */
+
 namespace hgn::raw {
 using instance        = VkInstance_T;
 using surface_khr     = VkSurfaceKHR_T;

@@ -21,9 +21,9 @@
 namespace hgn {
 class pipeline_layout final {
   public:
-    pipeline_layout(raw::pipeline_layout& raw, raw::device& dev) noexcept : raw_{raw, dev} {}
+    pipeline_layout(raw::pipeline_layout& raw, raw::device& dev) noexcept;
 
-    [[nodiscard]] auto get() noexcept -> raw::pipeline_layout& { return raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::pipeline_layout&;
 
   private:
     raii::pipeline_layout raw_;
@@ -31,9 +31,9 @@ class pipeline_layout final {
 
 class shader_module final {
   public:
-    shader_module(raw::shader_module& raw, raw::device& dev) noexcept : raw_{raw, dev} {}
+    shader_module(raw::shader_module& raw, raw::device& dev) noexcept;
 
-    [[nodiscard]] auto get() noexcept -> raw::shader_module& { return raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::shader_module&;
 
   private:
     raii::shader_module raw_;
@@ -41,9 +41,9 @@ class shader_module final {
 
 class graphics_pipeline final {
   public:
-    graphics_pipeline(raw::pipeline& raw, raw::device& dev) noexcept : raw_{raw, dev} {}
+    graphics_pipeline(raw::pipeline& raw, raw::device& dev) noexcept;
 
-    [[nodiscard]] auto get() noexcept -> raw::pipeline& { return raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::pipeline&;
 
   private:
     raii::pipeline raw_;

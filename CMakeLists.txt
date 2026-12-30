@@ -45,6 +45,7 @@ add_library(hgn STATIC
     src/image.cpp
     src/physical.cpp
     src/queue.cpp
+    src/rendering.cpp
 )
 
 add_library(hgn::hgn ALIAS hgn)

@@ -1,0 +1,73 @@
+// This file is part of hagane.
+
+// Copyright © 2026 yahagikimuthi
+
+// hagane is free software: you can redistribute it and/or modify it under the terms of the GNU
+// General Public License as published by the Free Software Foundation, either version 3 of the
+// License, or (at your option) any later version.
+
+// hagane is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+// the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+// Public License for more details.
+
+// You should have received a copy of the GNU General Public License along with hagane. If not, see
+// <https://www.gnu.org/licenses/>.
+
+#include "hgn/builder/allocator/buffer.hpp"
+
+#include <cstdint>
+#include <functional>
+
+#include <hgn/third_parties/vk_mem_alloc.h>
+#include <vulkan/vulkan.h>
+
+#include "hgn/buffer.hpp"
+#include "hgn/enums.hpp"
+#include "hgn/raw/raw.hpp"
+
+namespace hgn {
+buffer_creator::buffer_creator(raw::allocator& allocator) noexcept
+    : allocator_{std::ref(allocator)} {
+    info_.sType       = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
+    info_.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+    info_.usage       = VMA_MEMORY_USAGE_AUTO;
+}
+
+auto buffer_creator::flags(const allocation_create_flag_bits flag) noexcept -> buffer_creator& {
+    alloc_creation_.flags = static_cast<VmaAllocationCreateFlagBits>(flag);
+    return *this;
+}
+
+auto buffer_creator::size(const std::uint64_t size) noexcept -> buffer_creator& {
+    info_.size = size;
+    return *this;
+}
+
+auto buffer_creator::usage(const buffer_usage_flag_bits usage_bit) noexcept -> buffer_creator& {
+    info_.usage = static_cast<VkBufferUsageFlagBits>(usage_bit);
+    return *this;
+}
+
+[[nodiscard]] auto buffer_creator::create() -> std::expected<buffer, result> {
+    auto* raw            = static_cast<raw::buffer*>(nullptr);
+    auto* raw_allocation = static_cast<raw::allocation*>(nullptr);
+    auto  alloc_info     = VmaAllocationInfo{};
+    return to_expected(
+               vmaCreateBuffer(
+                   &allocator_.get(), &info_, &alloc_creation_, &raw, &raw_allocation, &alloc_info
+               )
+    )
+        .transform([&]() noexcept -> buffer {
+            auto* byte = static_cast<std::byte*>(alloc_info.pMappedData);
+
+            if (byte != nullptr) {
+                std::uninitialized_default_construct_n(
+                    static_cast<std::byte*>(alloc_info.pMappedData), alloc_info.size
+                );
+                return {*raw, allocator_.get(), *raw_allocation, {byte, alloc_info.size}};
+            }
+
+            return {*raw, allocator_.get(), *raw_allocation, {}};
+        });
+}
+}  // namespace hgn

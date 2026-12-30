@@ -64,7 +64,7 @@ class fence final {
     };
 
   public:
-    fence(raw::fence& raw, raw::device& dev) noexcept : raw_{&raw, deleter{dev}} {}
+    fence(raw::fence& raw, raw::device& dev) noexcept;
 
     fence(const fence&) noexcept                    = delete;
     auto operator=(const fence&) noexcept -> fence& = delete;
@@ -73,13 +73,11 @@ class fence final {
     auto operator=(fence&&) && noexcept -> fence&   = delete;
     ~fence() noexcept                               = default;
 
-    [[nodiscard]] auto get() noexcept -> raw::fence& { return *raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::fence&;
 
-    [[nodiscard]] operator raw::fence&() noexcept { return get(); }
+    [[nodiscard]] operator raw::fence&() noexcept;
 
-    [[nodiscard]] auto init_device() noexcept -> raw::device& {
-        return raw_.get_deleter().device();
-    }
+    [[nodiscard]] auto init_device() noexcept -> raw::device&;
 
   private:
     std::unique_ptr<raw::fence, deleter> raw_;

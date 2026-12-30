@@ -47,4 +47,18 @@ void fence::deleter::operator()(raw::fence* ptr) noexcept {
 [[nodiscard]] auto fence::deleter::device() noexcept -> raw::device& {
     return dev_;
 }
+
+fence::fence(raw::fence& raw, raw::device& dev) noexcept : raw_{&raw, deleter{dev}} {}
+
+[[nodiscard]] auto fence::get() noexcept -> raw::fence& {
+    return *raw_;
+}
+
+[[nodiscard]] fence::operator raw::fence&() noexcept {
+    return get();
+}
+
+[[nodiscard]] auto fence::init_device() noexcept -> raw::device& {
+    return raw_.get_deleter().device();
+}
 }  // namespace hgn::raii

@@ -24,11 +24,9 @@ namespace hgn::raii {
 class semaphore final {
     class deleter final {
       public:
-        explicit deleter(raw::device& dev) noexcept : dev_{std::ref(dev)} {}
+        explicit deleter(raw::device& dev) noexcept;
 
-        void operator()(raw::semaphore* ptr) noexcept {
-            vkDestroySemaphore(&dev_.get(), ptr, nullptr);
-        }
+        void operator()(raw::semaphore* ptr) noexcept;
 
       private:
         std::reference_wrapper<raw::device> dev_;

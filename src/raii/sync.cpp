@@ -21,4 +21,10 @@
 
 #include "hgn/raw/raw.hpp"
 
-namespace hgn::raii {}
+namespace hgn::raii {
+semaphore::deleter::deleter(raw::device& dev) noexcept : dev_{std::ref(dev)} {}
+
+void semaphore::deleter::operator()(raw::semaphore* ptr) noexcept {
+    vkDestroySemaphore(&dev_.get(), ptr, nullptr);
+}
+}  // namespace hgn::raii

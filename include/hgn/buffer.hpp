@@ -19,14 +19,12 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
-#include <memory>
 #include <ranges>
 #include <span>
 #include <type_traits>
 #include <vector>
 
 #include <hgn/third_parties/vk_mem_alloc.h>
-#include <vulkan/vulkan.h>
 
 #include "hgn/raii/buffer.hpp"
 #include "hgn/raw/raw.hpp"
@@ -39,19 +37,9 @@ class buffer final {
         raw::allocator&          allocator,
         raw::allocation&         alloc,
         const VmaAllocationInfo& info
-    ) noexcept
-        : raw_{raw, allocator, alloc},
-          data_{[&]() noexcept -> std::span<std::byte> {
-              auto* ptr = static_cast<std::byte*>(info.pMappedData);
+    ) noexcept;
 
-              if (ptr == nullptr) return {};
-
-              std::uninitialized_default_construct_n(ptr, info.size);
-              return {ptr, info.size};
-          }()},
-          info_{info} {}
-
-    [[nodiscard]] auto size() const noexcept -> std::uint64_t { return info_.size; }
+    [[nodiscard]] auto size() const noexcept -> std::uint64_t;
 
     template <typename T>
         requires std::is_trivially_copyable_v<T>
@@ -65,7 +53,7 @@ class buffer final {
         cpy_impl(std::as_bytes(std::span<const std::ranges::range_value_t<R>>{range}));
     }
 
-    void reset() noexcept { current_ = 0; }
+    void reset() noexcept;
 
     template <typename T>
         requires std::is_trivially_copyable_v<T>
@@ -89,15 +77,10 @@ class buffer final {
         return std::move(v) | std::ranges::to<Container<T>>();
     }
 
-    [[nodiscard]] auto get() noexcept -> raw::buffer& { return raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::buffer&;
 
   private:
-    void cpy_impl(const std::span<const std::byte> data) noexcept {
-        assert(not data_.empty());
-        assert(not data.empty());
-        std::memcpy(&data_[current_], data.data(), data.size());
-        current_ += data.size();
-    }
+    void cpy_impl(const std::span<const std::byte> data) noexcept;
 
     raii::buffer         raw_;
     std::span<std::byte> data_;

@@ -21,6 +21,7 @@ add_library(hgn STATIC
     src/raii/buffer.cpp
     src/raii/command.cpp
     src/builder/allocator/buffer.cpp
+    src/builder/allocator/image.cpp
 )
 
 add_library(hgn::hgn ALIAS hgn)

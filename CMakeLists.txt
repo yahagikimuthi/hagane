@@ -25,6 +25,7 @@ add_library(hgn STATIC
     src/builder/command/begin_render.cpp
     src/builder/command/buffer_barrier.cpp
     src/builder/command/image_barrier.cpp
+    src/builder/device/descriptor_pool.cpp
 )
 
 add_library(hgn::hgn ALIAS hgn)

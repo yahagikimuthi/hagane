@@ -34,28 +34,14 @@ class descriptor_set_layout_binding_pusher final {
         descriptor_set_layout_creator&             creator,
         const std::uint32_t                        binding,
         std::vector<VkDescriptorSetLayoutBinding>& vec
-    ) noexcept
-        : creator_{std::ref(creator)}, vec_{std::ref(vec)} {
-        binding_.binding         = binding;
-        binding_.descriptorCount = 1;
-    }
+    ) noexcept;
 
-    auto type(const descriptor_type type) noexcept -> descriptor_set_layout_binding_pusher& {
-        binding_.descriptorType = static_cast<VkDescriptorType>(type);
-        return *this;
-    }
+    auto type(const descriptor_type type) noexcept -> descriptor_set_layout_binding_pusher&;
 
     auto shader_stage(const shader_stage_flag_bits bit
-    ) noexcept -> descriptor_set_layout_binding_pusher& {
-        binding_.stageFlags = static_cast<VkShaderStageFlagBits>(bit);
-        return *this;
-    }
+    ) noexcept -> descriptor_set_layout_binding_pusher&;
 
-    auto push() -> descriptor_set_layout_creator& {
-        auto& vec = vec_.get();
-        vec.emplace_back(binding_);
-        return creator_;
-    }
+    auto push() -> descriptor_set_layout_creator&;
 
   private:
     VkDescriptorSetLayoutBinding                                      binding_{};

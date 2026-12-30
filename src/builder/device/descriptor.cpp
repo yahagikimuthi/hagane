@@ -24,4 +24,32 @@
 #include "hgn/enums.hpp"
 #include "hgn/raw/raw.hpp"
 
-namespace hgn {}
+namespace hgn {
+descriptor_set_layout_binding_pusher::descriptor_set_layout_binding_pusher(
+    descriptor_set_layout_creator&             creator,
+    const std::uint32_t                        binding,
+    std::vector<VkDescriptorSetLayoutBinding>& vec
+) noexcept
+    : creator_{std::ref(creator)}, vec_{std::ref(vec)} {
+    binding_.binding         = binding;
+    binding_.descriptorCount = 1;
+}
+
+auto descriptor_set_layout_binding_pusher::type(const descriptor_type type
+) noexcept -> descriptor_set_layout_binding_pusher& {
+    binding_.descriptorType = static_cast<VkDescriptorType>(type);
+    return *this;
+}
+
+auto descriptor_set_layout_binding_pusher::shader_stage(const shader_stage_flag_bits bit
+) noexcept -> descriptor_set_layout_binding_pusher& {
+    binding_.stageFlags = static_cast<VkShaderStageFlagBits>(bit);
+    return *this;
+}
+
+auto descriptor_set_layout_binding_pusher::push() -> descriptor_set_layout_creator& {
+    auto& vec = vec_.get();
+    vec.emplace_back(binding_);
+    return creator_;
+}
+}  // namespace hgn

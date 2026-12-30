@@ -21,9 +21,9 @@
 namespace hgn {
 class compute_pipeline final {
   public:
-    compute_pipeline(raw::pipeline& raw, raw::device& dev) noexcept : raw_{raw, dev} {}
+    compute_pipeline(raw::pipeline& raw, raw::device& dev) noexcept;
 
-    [[nodiscard]] auto get() noexcept -> raw::pipeline& { return raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::pipeline&;
 
   private:
     raii::pipeline raw_;

@@ -15,6 +15,10 @@
 
 #include "hgn/raii/hardware.hpp"
 
+#include <functional>
+
+#include <vulkan/vulkan.h>
+
 #include "hgn/raw/raw.hpp"
 
 namespace hgn::raii {
@@ -25,6 +29,23 @@ instance::instance(raw::instance& raw) noexcept : raw_{&raw} {}
 }
 
 [[nodiscard]] instance::operator raw::instance&() noexcept {
+    return get();
+}
+
+surface_khr::deleter::deleter(raw::instance& instance) noexcept : instance_{std::ref(instance)} {}
+
+void surface_khr::deleter::operator()(raw::surface_khr* ptr) noexcept {
+    vkDestroySurfaceKHR(&instance_.get(), ptr, nullptr);
+}
+
+surface_khr::surface_khr(raw::surface_khr& raw, raw::instance& instance) noexcept
+    : raw_{&raw, deleter{instance}} {}
+
+[[nodiscard]] auto surface_khr::get() noexcept -> raw::surface_khr& {
+    return *raw_;
+}
+
+[[nodiscard]] surface_khr::operator raw::surface_khr&() noexcept {
     return get();
 }
 }  // namespace hgn::raii

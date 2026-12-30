@@ -48,19 +48,16 @@ class instance final {
 class surface_khr final {
     class deleter final {
       public:
-        explicit deleter(raw::instance& instance) noexcept : instance_{std::ref(instance)} {}
+        explicit deleter(raw::instance& instance) noexcept;
 
-        void operator()(raw::surface_khr* ptr) noexcept {
-            vkDestroySurfaceKHR(&instance_.get(), ptr, nullptr);
-        }
+        void operator()(raw::surface_khr* ptr) noexcept;
 
       private:
         std::reference_wrapper<raw::instance> instance_;
     };
 
   public:
-    surface_khr(raw::surface_khr& raw, raw::instance& instance) noexcept
-        : raw_{&raw, deleter{instance}} {}
+    surface_khr(raw::surface_khr& raw, raw::instance& instance) noexcept;
 
     surface_khr(const surface_khr&) noexcept                    = delete;
     auto operator=(const surface_khr&) noexcept -> surface_khr& = delete;
@@ -69,9 +66,9 @@ class surface_khr final {
     auto operator=(surface_khr&&) && noexcept -> surface_khr&   = delete;
     ~surface_khr() noexcept                                     = default;
 
-    [[nodiscard]] auto get() noexcept -> raw::surface_khr& { return *raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::surface_khr&;
 
-    [[nodiscard]] operator raw::surface_khr&() noexcept { return get(); }
+    [[nodiscard]] operator raw::surface_khr&() noexcept;
 
   private:
     std::unique_ptr<raw::surface_khr, deleter> raw_;

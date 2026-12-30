@@ -58,7 +58,7 @@ class command_pool final {
     };
 
   public:
-    command_pool(raw::command_pool& raw, raw::device& dev) noexcept : raw_{&raw, deleter{dev}} {}
+    command_pool(raw::command_pool& raw, raw::device& dev) noexcept;
 
     command_pool(const command_pool&) noexcept                    = delete;
     auto operator=(const command_pool&) noexcept -> command_pool& = delete;
@@ -67,13 +67,11 @@ class command_pool final {
     auto operator=(command_pool&&) && noexcept -> command_pool&   = delete;
     ~command_pool() noexcept                                      = default;
 
-    [[nodiscard]] auto get() noexcept -> raw::command_pool& { return *raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::command_pool&;
 
-    [[nodiscard]] operator raw::command_pool&() noexcept { return get(); }
+    [[nodiscard]] operator raw::command_pool&() noexcept;
 
-    [[nodiscard]] auto init_device() noexcept -> raw::device& {
-        return raw_.get_deleter().device();
-    }
+    [[nodiscard]] auto init_device() noexcept -> raw::device&;
 
   private:
     std::unique_ptr<raw::command_pool, deleter> raw_;

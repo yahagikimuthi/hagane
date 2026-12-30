@@ -39,4 +39,19 @@ void command_pool::deleter::operator()(raw::command_pool* ptr) noexcept {
 [[nodiscard]] auto command_pool::deleter::device() noexcept -> raw::device& {
     return dev_;
 }
+
+command_pool::command_pool(raw::command_pool& raw, raw::device& dev) noexcept
+    : raw_{&raw, deleter{dev}} {}
+
+[[nodiscard]] auto command_pool::get() noexcept -> raw::command_pool& {
+    return *raw_;
+}
+
+[[nodiscard]] command_pool::operator raw::command_pool&() noexcept {
+    return get();
+}
+
+[[nodiscard]] auto command_pool::init_device() noexcept -> raw::device& {
+    return raw_.get_deleter().device();
+}
 }  // namespace hgn::raii

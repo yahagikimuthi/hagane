@@ -34,7 +34,7 @@ class descriptor_set_layout_binding_pusher final {
         descriptor_set_layout_creator&             creator,
         const std::uint32_t                        binding,
         std::vector<VkDescriptorSetLayoutBinding>& vec
-    )
+    ) noexcept
         : creator_{std::ref(creator)}, vec_{std::ref(vec)} {
         binding_.binding         = binding;
         binding_.descriptorCount = 1;

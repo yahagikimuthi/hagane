@@ -20,8 +20,6 @@
 #include <string>
 #include <vector>
 
-#include <vulkan/vulkan.h>
-
 #include "hgn/device.hpp"
 #include "hgn/enums.hpp"
 #include "hgn/queue.hpp"

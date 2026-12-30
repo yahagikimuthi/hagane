@@ -20,7 +20,6 @@
 #include <cstdint>
 #include <expected>
 #include <functional>
-#include <ranges>
 
 #include <vulkan/vulkan.h>
 
@@ -39,47 +38,25 @@
 namespace hgn {
 class command_buffer final {
   public:
-    explicit command_buffer(raw::command_buffer& raw) noexcept : raw_{std::ref(raw)} {}
+    explicit command_buffer(raw::command_buffer& raw) noexcept;
 
-    [[nodiscard]] auto begin() noexcept -> std::expected<void, result> {
-        auto info  = VkCommandBufferBeginInfo{};
-        info.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-        info.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
-
-        return to_expected(vkBeginCommandBuffer(&get(), &info));
-    }
+    [[nodiscard]] auto begin() noexcept -> std::expected<void, result>;
 
     [[nodiscard]] auto get_image_barrier_executor(borrowed_image image
-    ) noexcept -> image_barrier_executor {
-        return {get(), image};
-    }
+    ) noexcept -> image_barrier_executor;
 
     [[nodiscard]] auto get_buffer_barrier_executor(buffer& buffer
-    ) noexcept -> buffer_barrier_executor {
-        return {get(), buffer};
-    }
+    ) noexcept -> buffer_barrier_executor;
 
-    [[nodiscard]] auto get_begin_renderer() noexcept -> begin_renderer {
-        return begin_renderer{get()};
-    }
+    [[nodiscard]] auto get_begin_renderer() noexcept -> begin_renderer;
 
-    void bind_pipeline(graphics_pipeline& pipe) noexcept {
-        vkCmdBindPipeline(&get(), VK_PIPELINE_BIND_POINT_GRAPHICS, &pipe.get());
-    }
+    void bind_pipeline(graphics_pipeline& pipe) noexcept;
 
-    void bind_pipeline(compute_pipeline& pipe) noexcept {
-        vkCmdBindPipeline(&get(), VK_PIPELINE_BIND_POINT_COMPUTE, &pipe.get());
-    }
+    void bind_pipeline(compute_pipeline& pipe) noexcept;
 
-    void bind_vertex_buffer(buffer& buffer) noexcept {
-        const auto offset = std::uint64_t{};
-        auto*      ptr    = &buffer.get();
-        vkCmdBindVertexBuffers(&get(), 0, 1, &ptr, &offset);
-    }
+    void bind_vertex_buffer(buffer& buffer) noexcept;
 
-    void bind_index_buffer(buffer& buffer) noexcept {
-        vkCmdBindIndexBuffer(&get(), &buffer.get(), 0, VK_INDEX_TYPE_UINT32);
-    }
+    void bind_index_buffer(buffer& buffer) noexcept;
 
     template <std::size_t N>
     void bind_descriptor_sets(
@@ -87,70 +64,25 @@ class command_buffer final {
         std::array<descriptor_set, N> sets,
         const pipeline_bind_point     point,
         const std::uint32_t           first_set = 0
-    ) noexcept {
-        auto raws = std::array<raw::descriptor_set*, N>{};
-
-        for (const auto& [raw, set] : std::views::zip(raws, sets)) raw = &set.get();
-
-        vkCmdBindDescriptorSets(
-            &get(),
-            static_cast<VkPipelineBindPoint>(point),
-            &layout.get(),
-            first_set,
-            static_cast<std::uint32_t>(N),
-            raws.data(),
-            0,
-            nullptr
-        );
-    }
+    ) noexcept;
 
     void cpy_buffer_to_image(
         buffer& buffer, image& image, std::uint32_t width, std::uint32_t height
-    ) noexcept {
-        auto region                        = VkBufferImageCopy{};
-        region.bufferOffset                = 0;
-        region.bufferRowLength             = 0;
-        region.bufferImageHeight           = 0;
-        region.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-        region.imageSubresource.mipLevel   = 0;
-        region.imageSubresource.layerCount = 1;
-        region.imageOffset                 = {.x = 0, .y = 0, .z = 0};
-        region.imageExtent                 = {.width = width, .height = height, .depth = 1};
+    ) noexcept;
 
-        vkCmdCopyBufferToImage(
-            &get(), &buffer.get(), &image.get(), VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region
-        );
-    }
-
-    void cpy_buffer(buffer& from, buffer& to) noexcept {
-        auto region = VkBufferCopy{};
-        region.size = from.size();
-
-        vkCmdCopyBuffer(&get(), &from.get(), &to.get(), 1, &region);
-    }
+    void cpy_buffer(buffer& from, buffer& to) noexcept;
 
     template <typename T>
     void push_constants(
         pipeline_layout& layout, const shader_stage_flag_bits flag, const T& constant
-    ) noexcept {
-        vkCmdPushConstants(
-            &get(),
-            &layout.get(),
-            static_cast<VkShaderStageFlagBits>(flag),
-            0,
-            sizeof(constant),
-            &constant
-        );
-    }
+    ) noexcept;
 
     void draw(
         const std::uint32_t vertex_count,
         const std::uint32_t instance_count,
         const std::uint32_t vertex_offset,
         const std::uint32_t first_instance = 0
-    ) noexcept {
-        vkCmdDraw(&get(), vertex_count, instance_count, vertex_offset, first_instance);
-    }
+    ) noexcept;
 
     void draw_indexed(
         const std::uint32_t index_count,
@@ -158,47 +90,19 @@ class command_buffer final {
         const std::uint32_t first_index,
         const std::uint32_t vertex_offset,
         const std::uint32_t first_instance = 0
-    ) noexcept {
-        vkCmdDrawIndexed(
-            &get(),
-            index_count,
-            instance_count,
-            first_index,
-            static_cast<std::int32_t>(vertex_offset),
-            first_instance
-        );
-    }
+    ) noexcept;
 
-    void set_extent(const extent2d extent) noexcept {
-        auto vp     = VkViewport{};
-        vp.y        = static_cast<float>(extent.height);
-        vp.width    = static_cast<float>(extent.width);
-        vp.height   = -static_cast<float>(extent.height);
-        vp.minDepth = 0;
-        vp.maxDepth = 1;
+    void set_extent(const extent2d extent) noexcept;
 
-        vkCmdSetViewport(&get(), 0, 1, &vp);
+    void end_rendering() noexcept;
 
-        auto scissor   = VkRect2D{};
-        scissor.offset = {.x = 0, .y = 0};
-        scissor.extent = extent;
-
-        vkCmdSetScissor(&get(), 0, 1, &scissor);
-    }
-
-    void end_rendering() noexcept { vkCmdEndRendering(&get()); }
-
-    [[nodiscard]] auto end() noexcept -> std::expected<void, result> {
-        return to_expected(vkEndCommandBuffer(&get()));
-    }
+    [[nodiscard]] auto end() noexcept -> std::expected<void, result>;
 
     void dispatch(
         const std::uint32_t x, const std::uint32_t y = 1, const std::uint32_t z = 1
-    ) noexcept {
-        vkCmdDispatch(&get(), x, y, z);
-    }
+    ) noexcept;
 
-    [[nodiscard]] auto get() noexcept -> raw::command_buffer& { return raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::command_buffer&;
 
   private:
     std::reference_wrapper<raw::command_buffer> raw_;

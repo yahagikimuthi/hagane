@@ -30,4 +30,15 @@ descriptor_set_layout::descriptor_set_layout(
 [[nodiscard]] auto descriptor_set_layout::get() noexcept -> raw::descriptor_set_layout& {
     return raw_;
 }
+
+descriptor_set::descriptor_set(raw::descriptor_set& raw, raw::device& dev) noexcept
+    : raw_{std::ref(raw)}, dev_{std::ref(dev)} {}
+
+[[nodiscard]] auto descriptor_set::get_updator() noexcept -> descriptor_set_updator {
+    return {get(), dev_.get()};
+}
+
+[[nodiscard]] auto descriptor_set::get() noexcept -> raw::descriptor_set& {
+    return raw_;
+}
 }  // namespace hgn

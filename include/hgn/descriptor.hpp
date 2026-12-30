@@ -34,14 +34,11 @@ class descriptor_set_layout final {
 
 class descriptor_set final {
   public:
-    descriptor_set(raw::descriptor_set& raw, raw::device& dev) noexcept
-        : raw_{std::ref(raw)}, dev_{std::ref(dev)} {}
+    descriptor_set(raw::descriptor_set& raw, raw::device& dev) noexcept;
 
-    [[nodiscard]] auto get_updator() noexcept -> descriptor_set_updator {
-        return {get(), dev_.get()};
-    }
+    [[nodiscard]] auto get_updator() noexcept -> descriptor_set_updator;
 
-    [[nodiscard]] auto get() noexcept -> raw::descriptor_set& { return raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::descriptor_set&;
 
   private:
     std::reference_wrapper<raw::descriptor_set> raw_;

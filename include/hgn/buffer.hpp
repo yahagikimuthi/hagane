@@ -19,6 +19,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <memory>
 #include <ranges>
 #include <span>
 #include <type_traits>
@@ -34,14 +35,23 @@ namespace hgn {
 class buffer final {
   public:
     buffer(
-        raw::buffer&         raw,
-        raw::allocator&      allocator,
-        raw::allocation&     alloc,
-        std::span<std::byte> data
+        raw::buffer&             raw,
+        raw::allocator&          allocator,
+        raw::allocation&         alloc,
+        const VmaAllocationInfo& info
     ) noexcept
-        : raw_{raw, allocator, alloc}, data_{data} {}
+        : raw_{raw, allocator, alloc},
+          data_{[&]() noexcept -> std::span<std::byte> {
+              auto* ptr = static_cast<std::byte*>(info.pMappedData);
 
-    [[nodiscard]] auto size() noexcept -> std::uint64_t { return get_allocation_info().size; }
+              if (ptr == nullptr) return {};
+
+              std::uninitialized_default_construct_n(ptr, info.size);
+              return {ptr, info.size};
+          }()},
+          info_{info} {}
+
+    [[nodiscard]] auto size() const noexcept -> std::uint64_t { return info_.size; }
 
     template <typename T>
         requires std::is_trivially_copyable_v<T>
@@ -89,14 +99,9 @@ class buffer final {
         current_ += data.size();
     }
 
-    [[nodiscard]] auto get_allocation_info() noexcept -> VmaAllocationInfo {
-        auto info = VmaAllocationInfo{};
-        vmaGetAllocationInfo(&raw_.init_allocator(), &raw_.init_allocation(), &info);
-        return info;
-    }
-
     raii::buffer         raw_;
     std::span<std::byte> data_;
     std::size_t          current_{};
+    VmaAllocationInfo    info_;
 };
 }  // namespace hgn

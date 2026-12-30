@@ -82,10 +82,10 @@ auto instance_creator::extensions(const std::span<const std::string_view> extens
     info_.pApplicationInfo = &app_;
 
 #ifndef NDEBUG
-    constexpr auto* layer           = "VK_LAYER_KHRONOS_validation";
-    info_.enabledLayerCount         = 1;
-    info_.ppEnabledLayerNames       = &layer;
-    constexpr auto* debug_extension = "VK_EXT_debug_utils";
+    static constexpr auto* layer           = "VK_LAYER_KHRONOS_validation";
+    info_.enabledLayerCount                = 1;
+    info_.ppEnabledLayerNames              = &layer;
+    static constexpr auto* debug_extension = "VK_EXT_debug_utils";
     extensions_.emplace_back(debug_extension);
 #endif
 

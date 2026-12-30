@@ -32,4 +32,19 @@ void swapchain_khr::deleter::operator()(raw::swapchain_khr* ptr) noexcept {
 [[nodiscard]] auto swapchain_khr::deleter::device() noexcept -> raw::device& {
     return dev_;
 }
+
+swapchain_khr::swapchain_khr(raw::swapchain_khr& raw, raw::device& dev) noexcept
+    : raw_{&raw, deleter{dev}} {}
+
+[[nodiscard]] auto swapchain_khr::get() noexcept -> raw::swapchain_khr& {
+    return *raw_;
+}
+
+[[nodiscard]] swapchain_khr::operator raw::swapchain_khr&() noexcept {
+    return get();
+}
+
+[[nodiscard]] auto swapchain_khr::init_device() noexcept -> raw::device& {
+    return raw_.get_deleter().device();
+}
 }  // namespace hgn::raii

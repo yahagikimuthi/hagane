@@ -38,7 +38,7 @@ class swapchain_khr final {
     };
 
   public:
-    swapchain_khr(raw::swapchain_khr& raw, raw::device& dev) noexcept : raw_{&raw, deleter{dev}} {}
+    swapchain_khr(raw::swapchain_khr& raw, raw::device& dev) noexcept;
 
     swapchain_khr(const swapchain_khr&) noexcept                    = delete;
     auto operator=(const swapchain_khr&) noexcept -> swapchain_khr& = delete;
@@ -47,13 +47,11 @@ class swapchain_khr final {
     auto operator=(swapchain_khr&&) && noexcept -> swapchain_khr&   = delete;
     ~swapchain_khr() noexcept                                       = default;
 
-    [[nodiscard]] auto get() noexcept -> raw::swapchain_khr& { return *raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::swapchain_khr&;
 
-    [[nodiscard]] operator raw::swapchain_khr&() noexcept { return get(); }
+    [[nodiscard]] operator raw::swapchain_khr&() noexcept;
 
-    [[nodiscard]] auto init_device() noexcept -> raw::device& {
-        return raw_.get_deleter().device();
-    }
+    [[nodiscard]] auto init_device() noexcept -> raw::device&;
 
   private:
     std::unique_ptr<raw::swapchain_khr, deleter> raw_;

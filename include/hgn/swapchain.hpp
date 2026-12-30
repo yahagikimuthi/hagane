@@ -41,7 +41,7 @@ class swapchain_khr final {
     ) noexcept
         : raw_{raw, dev}, extent_{.width = width, .height = height}, image_format_{fmt} {}
 
-    [[nodiscard]] auto get_images() noexcept -> std::expected<std::vector<borrowed_image>, result> {
+    [[nodiscard]] auto get_images() -> std::expected<std::vector<borrowed_image>, result> {
         auto count = std::uint32_t{};
         if (const auto res = vkGetSwapchainImagesKHR(&raw_.init_device(), &get(), &count, nullptr);
             fail(res)) {
@@ -62,7 +62,7 @@ class swapchain_khr final {
 
     [[nodiscard]] auto acquire_next_image(semaphore& semapho
     ) noexcept -> std::expected<std::uint32_t, result> {
-        auto index = std::uint32_t{};
+        auto index = 0u;
         return to_expected(vkAcquireNextImageKHR(
                                &raw_.init_device(),
                                &get(),

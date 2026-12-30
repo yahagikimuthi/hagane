@@ -45,13 +45,13 @@ class swapchain_khr final {
     [[nodiscard]] auto get_images() noexcept -> std::expected<std::vector<borrowed_image>, result> {
         auto count = std::uint32_t{};
         if (const auto res = vkGetSwapchainImagesKHR(&raw_.init_device(), &get(), &count, nullptr);
-            res != VK_SUCCESS) {
+            fail(res)) {
             return to_unexpected(res);
         }
         auto raws = std::vector<raw::image*>(count);
         if (const auto res =
                 vkGetSwapchainImagesKHR(&raw_.init_device(), &get(), &count, raws.data());
-            res != VK_SUCCESS) {
+            fail(res)) {
             return to_unexpected(res);
         }
 

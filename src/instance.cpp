@@ -34,12 +34,11 @@ instance::instance(raw::instance& raw) noexcept : raw_{raw} {}
 [[nodiscard]] auto instance::get_physicals()
     -> std::expected<std::vector<physical_device>, result> {
     auto count = std::uint32_t{};
-    if (const auto res = vkEnumeratePhysicalDevices(&get(), &count, nullptr); res != VK_SUCCESS)
+    if (const auto res = vkEnumeratePhysicalDevices(&get(), &count, nullptr); fail(res))
         return to_unexpected(res);
 
     auto devices = std::vector<raw::physical_device*>(count);
-    if (const auto res = vkEnumeratePhysicalDevices(&get(), &count, devices.data());
-        res != VK_SUCCESS)
+    if (const auto res = vkEnumeratePhysicalDevices(&get(), &count, devices.data()); fail(res))
         return to_unexpected(res);
 
     return devices |

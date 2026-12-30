@@ -46,6 +46,10 @@ namespace hgn {
     return res == VK_SUCCESS;
 }
 
+[[nodiscard]] constexpr auto fail(const VkResult res) noexcept -> bool {
+    return not success(res);
+}
+
 enum class result : std::int32_t {
     error_out_of_date_khr = VK_ERROR_OUT_OF_DATE_KHR,
     suboptimal_khr        = VK_SUBOPTIMAL_KHR
@@ -57,8 +61,7 @@ enum class result : std::int32_t {
 
 [[nodiscard]] constexpr auto to_expected(const VkResult res
 ) noexcept -> std::expected<void, result> {
-    return res == VK_SUCCESS ? std::expected<void, result>{}
-                             : std::unexpected{static_cast<result>(res)};
+    return success(res) ? std::expected<void, result>{} : std::unexpected{static_cast<result>(res)};
 }
 
 enum class queue_flag_bits : std::int32_t {  // NOLINT

@@ -53,7 +53,7 @@ swapchain_khr_creator::swapchain_khr_creator(
 
     auto capabilities = VkSurfaceCapabilitiesKHR{};  // NOLINT
     auto res = vkGetPhysicalDeviceSurfaceCapabilitiesKHR(&physical, &surface, &capabilities);
-    if (res != VK_SUCCESS) return;
+    if (fail(res)) return;
 
     auto image_count = capabilities.minImageCount + 1;
     if (capabilities.maxImageCount > 0 and image_count > capabilities.maxImageCount)
@@ -73,7 +73,7 @@ auto swapchain_khr_creator::extent(const std::uint32_t width, const std::uint32_
     auto capabilities = VkSurfaceCapabilitiesKHR{};  // NOLINT
     auto res =
         vkGetPhysicalDeviceSurfaceCapabilitiesKHR(&physical_.get(), info_.surface, &capabilities);
-    if (res != VK_SUCCESS) return *this;
+    if (fail(res)) return *this;
 
     auto extent = capabilities.currentExtent;
     if (extent.width == std::numeric_limits<std::uint32_t>::max()) {
@@ -95,11 +95,11 @@ auto swapchain_khr_creator::surface_format(const format fmt, const color_space_k
     -> swapchain_khr_creator& {
     auto n   = 0u;
     auto res = vkGetPhysicalDeviceSurfaceFormatsKHR(&physical_.get(), info_.surface, &n, nullptr);
-    if (res != VK_SUCCESS) return *this;
+    if (fail(res)) return *this;
 
     auto formats = std::vector<VkSurfaceFormatKHR>(n);
     res = vkGetPhysicalDeviceSurfaceFormatsKHR(&physical_.get(), info_.surface, &n, formats.data());
-    if (res != VK_SUCCESS) return *this;
+    if (fail(res)) return *this;
 
     if (formats.empty()) return *this;
 
@@ -119,14 +119,14 @@ auto swapchain_khr_creator::present_mode(const present_mode_khr desired) -> swap
     auto n = 0u;
     auto res =
         vkGetPhysicalDeviceSurfacePresentModesKHR(&physical_.get(), info_.surface, &n, nullptr);
-    if (res != VK_SUCCESS) return *this;
+    if (fail(res)) return *this;
 
     auto modes = std::vector<VkPresentModeKHR>(n);
 
     res = vkGetPhysicalDeviceSurfacePresentModesKHR(
         &physical_.get(), info_.surface, &n, modes.data()
     );
-    if (res != VK_SUCCESS) return *this;
+    if (fail(res)) return *this;
 
     if (modes.empty()) return *this;
 
@@ -161,21 +161,21 @@ auto swapchain_khr_creator::queue_families(
     if (auto res = vkGetPhysicalDeviceSurfaceCapabilitiesKHR(
             &physical_.get(), info_.surface, &capabilities
         );
-        res != VK_SUCCESS)
+        fail(res))
         return to_unexpected(res);
 
     info_.preTransform = capabilities.currentTransform;
     auto count         = std::uint32_t{};
     if (auto res =
             vkGetPhysicalDeviceSurfaceFormatsKHR(&physical_.get(), info_.surface, &count, nullptr);
-        res != VK_SUCCESS)
+        fail(res))
         return to_unexpected(res);
     count = 0;
 
     if (auto res = vkGetPhysicalDeviceSurfacePresentModesKHR(
             &physical_.get(), info_.surface, &count, nullptr
         );
-        res != VK_SUCCESS)
+        fail(res))
         return to_unexpected(res);
 
     if (info_.imageSharingMode == VK_SHARING_MODE_CONCURRENT) {

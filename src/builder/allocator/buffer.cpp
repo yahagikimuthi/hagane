@@ -49,6 +49,11 @@ auto buffer_creator::usage(const buffer_usage_flag_bits usage_bit) noexcept -> b
     return *this;
 }
 
+auto buffer_creator::memory_usage(const enum memory_usage usage) noexcept -> buffer_creator& {
+    alloc_creation_.usage = static_cast<VmaMemoryUsage>(usage);
+    return *this;
+}
+
 [[nodiscard]] auto buffer_creator::create() -> std::expected<buffer, result> {
     auto* raw            = static_cast<raw::buffer*>(nullptr);
     auto* raw_allocation = static_cast<raw::allocation*>(nullptr);

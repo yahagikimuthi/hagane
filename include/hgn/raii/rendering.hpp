@@ -120,8 +120,7 @@ class descriptor_set_layout final {
     };
 
   public:
-    descriptor_set_layout(raw::descriptor_set_layout& raw, raw::device& dev) noexcept
-        : raw_{&raw, deleter{dev}} {}
+    descriptor_set_layout(raw::descriptor_set_layout& raw, raw::device& dev) noexcept;
 
     descriptor_set_layout(const descriptor_set_layout&) noexcept                    = delete;
     auto operator=(const descriptor_set_layout&) noexcept -> descriptor_set_layout& = delete;
@@ -130,9 +129,9 @@ class descriptor_set_layout final {
     auto operator=(descriptor_set_layout&&) && noexcept -> descriptor_set_layout&   = delete;
     ~descriptor_set_layout() noexcept                                               = default;
 
-    [[nodiscard]] auto get() noexcept -> raw::descriptor_set_layout& { return *raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::descriptor_set_layout&;
 
-    [[nodiscard]] operator raw::descriptor_set_layout&() noexcept { return get(); }
+    [[nodiscard]] operator raw::descriptor_set_layout&() noexcept;
 
   private:
     std::unique_ptr<raw::descriptor_set_layout, deleter> raw_;

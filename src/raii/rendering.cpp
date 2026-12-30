@@ -77,4 +77,17 @@ descriptor_set_layout::deleter::deleter(raw::device& dev) noexcept : dev_{std::r
 void descriptor_set_layout::deleter::operator()(raw::descriptor_set_layout* ptr) noexcept {
     vkDestroyDescriptorSetLayout(&dev_.get(), ptr, nullptr);
 }
+
+descriptor_set_layout::descriptor_set_layout(
+    raw::descriptor_set_layout& raw, raw::device& dev
+) noexcept
+    : raw_{&raw, deleter{dev}} {}
+
+[[nodiscard]] auto descriptor_set_layout::get() noexcept -> raw::descriptor_set_layout& {
+    return *raw_;
+}
+
+[[nodiscard]] descriptor_set_layout::operator raw::descriptor_set_layout&() noexcept {
+    return get();
+}
 }  // namespace hgn::raii

@@ -37,4 +37,14 @@ semaphore::semaphore(raw::semaphore& raw, raw::device& dev) noexcept : raw_{&raw
 [[nodiscard]] semaphore::operator raw::semaphore&() noexcept {
     return get();
 }
+
+fence::deleter::deleter(raw::device& dev) noexcept : dev_{std::ref(dev)} {}
+
+void fence::deleter::operator()(raw::fence* ptr) noexcept {
+    vkDestroyFence(&dev_.get(), ptr, nullptr);
+}
+
+[[nodiscard]] auto fence::deleter::device() noexcept -> raw::device& {
+    return dev_;
+}
 }  // namespace hgn::raii

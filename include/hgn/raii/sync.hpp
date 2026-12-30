@@ -53,11 +53,11 @@ class semaphore final {
 class fence final {
     class deleter final {
       public:
-        explicit deleter(raw::device& dev) noexcept : dev_{std::ref(dev)} {}
+        explicit deleter(raw::device& dev) noexcept;
 
-        void operator()(raw::fence* ptr) noexcept { vkDestroyFence(&dev_.get(), ptr, nullptr); }
+        void operator()(raw::fence* ptr) noexcept;
 
-        [[nodiscard]] auto device() noexcept -> raw::device& { return dev_; }
+        [[nodiscard]] auto device() noexcept -> raw::device&;
 
       private:
         std::reference_wrapper<raw::device> dev_;

@@ -15,6 +15,7 @@
 
 #include "hgn/builder/device/image_view.hpp"
 
+#include <expected>
 #include <functional>
 
 #include <vulkan/vulkan.h>

@@ -22,4 +22,14 @@
 
 #include "hgn/raw/raw.hpp"
 
-namespace hgn::raii {}
+namespace hgn::raii {
+swapchain_khr::deleter::deleter(raw::device& dev) noexcept : dev_{std::ref(dev)} {}
+
+void swapchain_khr::deleter::operator()(raw::swapchain_khr* ptr) noexcept {
+    vkDestroySwapchainKHR(&dev_.get(), ptr, nullptr);
+}
+
+[[nodiscard]] auto swapchain_khr::deleter::device() noexcept -> raw::device& {
+    return dev_;
+}
+}  // namespace hgn::raii

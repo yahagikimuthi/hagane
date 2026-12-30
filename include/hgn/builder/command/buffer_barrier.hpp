@@ -17,6 +17,8 @@
 
 #include <functional>
 
+#include <vulkan/vulkan.h>
+
 #include "hgn/buffer.hpp"
 #include "hgn/enums.hpp"
 #include "hgn/raw/raw.hpp"

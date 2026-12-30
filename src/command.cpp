@@ -200,4 +200,30 @@ void command_buffer::dispatch(
 [[nodiscard]] auto command_buffer::get() noexcept -> raw::command_buffer& {
     return raw_;
 }
+
+command_pool::command_pool(raw::command_pool& raw, raw::device& dev) noexcept : raw_{raw, dev} {}
+
+[[nodiscard]] auto command_pool::get_buffer() noexcept -> std::expected<command_buffer, result> {
+    auto info  = VkCommandBufferAllocateInfo{};
+    info.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
+
+    // コマンドバッファのレベルを示す
+    // これは選択可能
+    // PRIMARYは直接キューにSubmitできるメイン
+    // SECONDARYはプライマリから呼び出して実行するためのサブ
+    info.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+
+    // 一度に割り当てるコマンドバッファの数
+    // 複数の場合も配列として渡すことが可能
+    info.commandBufferCount = 1;
+    info.commandPool        = &get();
+
+    auto* raw = static_cast<raw::command_buffer*>(nullptr);
+    return to_expected(vkAllocateCommandBuffers(&raw_.init_device(), &info, &raw))
+        .transform([&]() noexcept -> command_buffer { return command_buffer{*raw}; });
+}
+
+[[nodiscard]] auto command_pool::get() noexcept -> raw::command_pool& {
+    return raw_;
+}
 }  // namespace hgn

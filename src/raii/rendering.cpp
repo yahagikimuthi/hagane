@@ -100,4 +100,19 @@ void descriptor_pool::deleter::operator()(raw::descriptor_pool* ptr) noexcept {
 [[nodiscard]] auto descriptor_pool::deleter::device() noexcept -> raw::device& {
     return dev_;
 }
+
+descriptor_pool::descriptor_pool(raw::descriptor_pool& raw, raw::device& dev) noexcept
+    : raw_{&raw, deleter{dev}} {}
+
+[[nodiscard]] auto descriptor_pool::get() noexcept -> raw::descriptor_pool& {
+    return *raw_;
+}
+
+[[nodiscard]] descriptor_pool::operator raw::descriptor_pool&() noexcept {
+    return get();
+}
+
+[[nodiscard]] auto descriptor_pool::init_device() noexcept -> raw::device& {
+    return raw_.get_deleter().device();
+}
 }  // namespace hgn::raii

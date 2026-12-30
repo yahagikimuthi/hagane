@@ -151,8 +151,7 @@ class descriptor_pool final {
     };
 
   public:
-    descriptor_pool(raw::descriptor_pool& raw, raw::device& dev) noexcept
-        : raw_{&raw, deleter{dev}} {}
+    descriptor_pool(raw::descriptor_pool& raw, raw::device& dev) noexcept;
 
     descriptor_pool(const descriptor_pool&) noexcept                    = delete;
     auto operator=(const descriptor_pool&) noexcept -> descriptor_pool& = delete;
@@ -161,13 +160,11 @@ class descriptor_pool final {
     auto operator=(descriptor_pool&&) && noexcept -> descriptor_pool&   = delete;
     ~descriptor_pool() noexcept                                         = default;
 
-    [[nodiscard]] auto get() noexcept -> raw::descriptor_pool& { return *raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::descriptor_pool&;
 
-    [[nodiscard]] operator raw::descriptor_pool&() noexcept { return get(); }
+    [[nodiscard]] operator raw::descriptor_pool&() noexcept;
 
-    [[nodiscard]] auto init_device() noexcept -> raw::device& {
-        return raw_.get_deleter().device();
-    }
+    [[nodiscard]] auto init_device() noexcept -> raw::device&;
 
   private:
     std::unique_ptr<raw::descriptor_pool, deleter> raw_;

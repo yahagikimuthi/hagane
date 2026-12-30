@@ -116,9 +116,9 @@ class image_view final {
 class sampler final {
     class deleter final {
       public:
-        explicit deleter(raw::device& dev) noexcept : dev_{std::ref(dev)} {}
+        explicit deleter(raw::device& dev) noexcept;
 
-        void operator()(raw::sampler* ptr) noexcept { vkDestroySampler(&dev_.get(), ptr, nullptr); }
+        void operator()(raw::sampler* ptr) noexcept;
 
       private:
         std::reference_wrapper<raw::device> dev_;

@@ -82,4 +82,10 @@ image_view::image_view(raw::image_view& raw, raw::device& dev) noexcept
 [[nodiscard]] image_view::operator raw::image_view&() noexcept {
     return get();
 }
+
+sampler::deleter::deleter(raw::device& dev) noexcept : dev_{std::ref(dev)} {}
+
+void sampler::deleter::operator()(raw::sampler* ptr) noexcept {
+    vkDestroySampler(&dev_.get(), ptr, nullptr);
+}
 }  // namespace hgn::raii

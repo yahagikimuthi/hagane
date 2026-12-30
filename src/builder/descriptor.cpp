@@ -26,4 +26,60 @@
 #include "hgn/image.hpp"
 #include "hgn/raw/raw.hpp"
 
-namespace hgn {}
+namespace hgn {
+descriptor_set_writer::descriptor_set_writer(
+    descriptor_set_updator&            writer,
+    std::vector<VkWriteDescriptorSet>& vec,
+    VkDescriptorBufferInfo&            buffer_info,
+    VkDescriptorImageInfo&             image_info,
+    const std::uint32_t                binding,
+    raw::descriptor_set&               set
+) noexcept
+    : vec_{std::ref(vec)},
+      buffer_info_{std::ref(buffer_info)},
+      image_info_{std::ref(image_info)},
+      writer_{std::ref(writer)} {
+    write_.sType           = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+    write_.dstSet          = &set;
+    write_.dstArrayElement = 0;
+    write_.descriptorCount = 1;
+    write_.dstBinding      = binding;
+
+    buffer_info_.get().offset = 0;
+
+    image_info_.get().imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+}
+
+auto descriptor_set_writer::buffer(class buffer& buffer) noexcept -> descriptor_set_writer& {
+    buffer_info_.get().buffer = &buffer.get();
+    buffer_info_.get().range  = buffer.size();
+    return *this;
+}
+
+auto descriptor_set_writer::type(const descriptor_type type) noexcept -> descriptor_set_writer& {
+    write_.descriptorType = static_cast<VkDescriptorType>(type);
+    return *this;
+}
+
+auto descriptor_set_writer::image(image_view& view) noexcept -> descriptor_set_writer& {
+    image_info_.get().imageView   = &view.get();
+    image_info_.get().imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+    return *this;
+}
+
+auto descriptor_set_writer::sampler(class sampler& sampler) noexcept -> descriptor_set_writer& {
+    image_info_.get().sampler = &sampler.get();
+    return *this;
+}
+
+auto descriptor_set_writer::push() -> descriptor_set_updator& {
+    if (buffer_info_.get().buffer != nullptr) write_.pBufferInfo = &buffer_info_.get();
+    if (image_info_.get().imageView != nullptr or image_info_.get().sampler != nullptr)
+        write_.pImageInfo = &image_info_.get();
+
+    auto& vec = vec_.get();
+
+    vec.emplace_back(write_);
+    return writer_;
+}
+}  // namespace hgn

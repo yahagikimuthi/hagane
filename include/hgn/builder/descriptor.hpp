@@ -38,54 +38,17 @@ class descriptor_set_writer final {
         VkDescriptorImageInfo&             image_info,
         const std::uint32_t                binding,
         raw::descriptor_set&               set
-    )
-        : vec_{std::ref(vec)},
-          buffer_info_{std::ref(buffer_info)},
-          image_info_{std::ref(image_info)},
-          writer_{std::ref(writer)} {
-        write_.sType           = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-        write_.dstSet          = &set;
-        write_.dstArrayElement = 0;
-        write_.descriptorCount = 1;
-        write_.dstBinding      = binding;
+    ) noexcept;
 
-        buffer_info_.get().offset = 0;
+    auto buffer(buffer& buffer) noexcept -> descriptor_set_writer&;
 
-        image_info_.get().imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-    }
+    auto type(const descriptor_type type) noexcept -> descriptor_set_writer&;
 
-    auto buffer(buffer& buffer) noexcept -> descriptor_set_writer& {
-        buffer_info_.get().buffer = &buffer.get();
-        buffer_info_.get().range  = buffer.size();
-        return *this;
-    }
+    auto image(image_view& view) noexcept -> descriptor_set_writer&;
 
-    auto type(const descriptor_type type) noexcept -> descriptor_set_writer& {
-        write_.descriptorType = static_cast<VkDescriptorType>(type);
-        return *this;
-    }
+    auto sampler(sampler& sampler) noexcept -> descriptor_set_writer&;
 
-    auto image(image_view& view) noexcept -> descriptor_set_writer& {
-        image_info_.get().imageView   = &view.get();
-        image_info_.get().imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-        return *this;
-    }
-
-    auto sampler(sampler& sampler) noexcept -> descriptor_set_writer& {
-        image_info_.get().sampler = &sampler.get();
-        return *this;
-    }
-
-    auto push() -> descriptor_set_updator& {
-        if (buffer_info_.get().buffer != nullptr) write_.pBufferInfo = &buffer_info_.get();
-        if (image_info_.get().imageView != nullptr or image_info_.get().sampler != nullptr)
-            write_.pImageInfo = &image_info_.get();
-
-        auto& vec = vec_.get();
-
-        vec.emplace_back(write_);
-        return writer_;
-    }
+    auto push() -> descriptor_set_updator&;
 
   private:
     VkWriteDescriptorSet                                      write_{};

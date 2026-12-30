@@ -21,7 +21,7 @@
 
 #include <vulkan/vulkan.h>
 
-#include "hgn/descriptor.hpp"
+#include "hgn/descriptor_pool.hpp"
 #include "hgn/enums.hpp"
 #include "hgn/raw/raw.hpp"
 

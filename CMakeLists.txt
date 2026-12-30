@@ -44,6 +44,7 @@ add_library(hgn STATIC
     src/enums.cpp
     src/image.cpp
     src/physical.cpp
+    src/queue.cpp
 )
 
 add_library(hgn::hgn ALIAS hgn)

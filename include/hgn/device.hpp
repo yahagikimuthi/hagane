@@ -15,7 +15,6 @@
 
 #pragma once
 
-#include <cassert>
 #include <cstdint>
 #include <expected>
 #include <functional>
@@ -50,8 +49,6 @@ class device final {
         // 指定されたキューファミリーの0番キューを取得する
         auto* raw = static_cast<raw::queue*>(nullptr);
         vkGetDeviceQueue(&get(), family.index(), 0, &raw);
-
-        assert(raw != nullptr);
         return queue{*raw};
     }
 

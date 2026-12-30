@@ -52,4 +52,26 @@ auto descriptor_set_layout_binding_pusher::push() -> descriptor_set_layout_creat
     vec.emplace_back(binding_);
     return creator_;
 }
+
+descriptor_set_layout_creator::descriptor_set_layout_creator(raw::device& dev) noexcept
+    : dev_{std::ref(dev)} {
+    info_.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
+}
+
+[[nodiscard]] auto descriptor_set_layout_creator::push_binding(const std::uint32_t binding
+) noexcept -> descriptor_set_layout_binding_pusher {
+    return {*this, binding, bindings_};
+}
+
+[[nodiscard]] auto descriptor_set_layout_creator::create() noexcept
+    -> std::expected<descriptor_set_layout, result> {
+    info_.bindingCount = static_cast<std::uint32_t>(bindings_.size());
+    info_.pBindings    = bindings_.data();
+
+    auto* raw = static_cast<raw::descriptor_set_layout*>(nullptr);
+    return to_expected(vkCreateDescriptorSetLayout(&dev_.get(), &info_, nullptr, &raw))
+        .transform([&]() noexcept -> descriptor_set_layout {
+            return descriptor_set_layout{*raw, dev_.get()};
+        });
+}
 }  // namespace hgn

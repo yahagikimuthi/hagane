@@ -51,25 +51,12 @@ class descriptor_set_layout_binding_pusher final {
 
 class descriptor_set_layout_creator final {
   public:
-    explicit descriptor_set_layout_creator(raw::device& dev) noexcept : dev_{std::ref(dev)} {
-        info_.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
-    }
+    explicit descriptor_set_layout_creator(raw::device& dev) noexcept;
 
     [[nodiscard]] auto push_binding(const std::uint32_t binding
-    ) noexcept -> descriptor_set_layout_binding_pusher {
-        return {*this, binding, bindings_};
-    }
+    ) noexcept -> descriptor_set_layout_binding_pusher;
 
-    [[nodiscard]] auto create() noexcept -> std::expected<descriptor_set_layout, result> {
-        info_.bindingCount = static_cast<std::uint32_t>(bindings_.size());
-        info_.pBindings    = bindings_.data();
-
-        auto* raw = static_cast<raw::descriptor_set_layout*>(nullptr);
-        return to_expected(vkCreateDescriptorSetLayout(&dev_.get(), &info_, nullptr, &raw))
-            .transform([&]() noexcept -> descriptor_set_layout {
-                return descriptor_set_layout{*raw, dev_.get()};
-            });
-    }
+    [[nodiscard]] auto create() noexcept -> std::expected<descriptor_set_layout, result>;
 
   private:
     VkDescriptorSetLayoutCreateInfo           info_{};

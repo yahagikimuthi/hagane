@@ -90,11 +90,9 @@ class image final {
 class image_view final {
     class deleter final {
       public:
-        explicit deleter(raw::device& dev) noexcept : dev_{std::ref(dev)} {}
+        explicit deleter(raw::device& dev) noexcept;
 
-        void operator()(raw::image_view* ptr) noexcept {
-            vkDestroyImageView(&dev_.get(), ptr, nullptr);
-        }
+        void operator()(raw::image_view* ptr) noexcept;
 
       private:
         std::reference_wrapper<raw::device> dev_;

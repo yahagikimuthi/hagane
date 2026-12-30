@@ -65,4 +65,10 @@ image::image(raw::image& raw, raw::allocator& allocator, raw::allocation& alloc)
 [[nodiscard]] image::operator raw::image&() noexcept {
     return get();
 }
+
+image_view::deleter::deleter(raw::device& dev) noexcept : dev_{std::ref(dev)} {}
+
+void image_view::deleter::operator()(raw::image_view* ptr) noexcept {
+    vkDestroyImageView(&dev_.get(), ptr, nullptr);
+}
 }  // namespace hgn::raii

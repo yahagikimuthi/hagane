@@ -26,15 +26,12 @@ namespace hgn::raii {
 class buffer final {
     class deleter final {
       public:
-        deleter(raw::allocator& allocator, raw::allocation& allocation) noexcept
-            : allocator_{std::ref(allocator)}, allocation_{std::ref(allocation)} {}
+        deleter(raw::allocator& allocator, raw::allocation& allocation) noexcept;
 
-        void operator()(raw::buffer* ptr) noexcept {
-            vmaDestroyBuffer(&allocator_.get(), ptr, &allocation_.get());
-        }
+        void operator()(raw::buffer* ptr) noexcept;
 
-        [[nodiscard]] auto allocator() noexcept -> raw::allocator& { return allocator_; }
-        [[nodiscard]] auto allocation() noexcept -> raw::allocation& { return allocation_; }
+        [[nodiscard]] auto allocator() noexcept -> raw::allocator&;
+        [[nodiscard]] auto allocation() noexcept -> raw::allocation&;
 
       private:
         std::reference_wrapper<raw::allocator>  allocator_;
@@ -42,8 +39,7 @@ class buffer final {
     };
 
   public:
-    buffer(raw::buffer& raw, raw::allocator& allocator, raw::allocation& alloc) noexcept
-        : raw_{&raw, {allocator, alloc}} {}
+    buffer(raw::buffer& raw, raw::allocator& allocator, raw::allocation& allocation) noexcept;
 
     buffer(const buffer&) noexcept                    = delete;
     auto operator=(const buffer&) noexcept -> buffer& = delete;
@@ -52,16 +48,13 @@ class buffer final {
     auto operator=(buffer&&) && noexcept -> buffer&   = delete;
     ~buffer() noexcept                                = default;
 
-    [[nodiscard]] auto get() noexcept -> raw::buffer& { return *raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::buffer&;
 
-    [[nodiscard]] operator raw::buffer&() noexcept { return get(); }
+    [[nodiscard]] operator raw::buffer&() noexcept;
 
-    [[nodiscard]] auto init_allocator() noexcept -> raw::allocator& {
-        return raw_.get_deleter().allocator();
-    }
-    [[nodiscard]] auto init_allocation() noexcept -> raw::allocation& {
-        return raw_.get_deleter().allocation();
-    }
+    [[nodiscard]] auto init_allocator() noexcept -> raw::allocator&;
+
+    [[nodiscard]] auto init_allocation() noexcept -> raw::allocation&;
 
   private:
     std::unique_ptr<raw::buffer, deleter> raw_;

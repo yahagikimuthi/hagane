@@ -15,4 +15,42 @@
 
 #include "hgn/raii/buffer.hpp"
 
-namespace hgn::raii {}
+#include <functional>
+
+#include "hgn/raw/raw.hpp"
+
+namespace hgn::raii {
+buffer::deleter::deleter(raw::allocator& allocator, raw::allocation& allocation) noexcept
+    : allocator_{std::ref(allocator)}, allocation_{std::ref(allocation)} {}
+
+void buffer::deleter::operator()(raw::buffer* ptr) noexcept {
+    vmaDestroyBuffer(&allocator_.get(), ptr, &allocation_.get());
+}
+
+[[nodiscard]] auto buffer::deleter::allocator() noexcept -> raw::allocator& {
+    return allocator_;
+}
+
+[[nodiscard]] auto buffer::deleter::allocation() noexcept -> raw::allocation& {
+    return allocation_;
+}
+
+buffer::buffer(raw::buffer& raw, raw::allocator& allocator, raw::allocation& allocation) noexcept
+    : raw_{&raw, {allocator, allocation}} {}
+
+[[nodiscard]] auto buffer::get() noexcept -> raw::buffer& {
+    return *raw_;
+}
+
+[[nodiscard]] buffer::operator raw::buffer&() noexcept {
+    return get();
+}
+
+[[nodiscard]] auto buffer::init_allocator() noexcept -> raw::allocator& {
+    return raw_.get_deleter().allocator();
+}
+
+[[nodiscard]] auto buffer::init_allocation() noexcept -> raw::allocation& {
+    return raw_.get_deleter().allocation();
+}
+}  // namespace hgn::raii

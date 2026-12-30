@@ -17,11 +17,7 @@
 
 #include <cstdint>
 #include <expected>
-#include <limits>
-#include <ranges>
 #include <vector>
-
-#include <vulkan/vulkan.h>
 
 #include "hgn/enums.hpp"
 #include "hgn/image.hpp"
@@ -38,51 +34,18 @@ class swapchain_khr final {
         const std::uint32_t width,
         const std::uint32_t height,
         const format        fmt
-    ) noexcept
-        : raw_{raw, dev}, extent_{.width = width, .height = height}, image_format_{fmt} {}
+    ) noexcept;
 
-    [[nodiscard]] auto get_images() -> std::expected<std::vector<borrowed_image>, result> {
-        auto count = std::uint32_t{};
-        if (const auto res = vkGetSwapchainImagesKHR(&raw_.init_device(), &get(), &count, nullptr);
-            fail(res)) {
-            return to_unexpected(res);
-        }
-        auto raws = std::vector<raw::image*>(count);
-        if (const auto res =
-                vkGetSwapchainImagesKHR(&raw_.init_device(), &get(), &count, raws.data());
-            fail(res)) {
-            return to_unexpected(res);
-        }
+    [[nodiscard]] auto get_images() -> std::expected<std::vector<borrowed_image>, result>;
 
-        return raws | std::views::transform([](raw::image* raw) noexcept -> borrowed_image {
-                   return borrowed_image{*raw};
-               }) |
-               std::ranges::to<std::vector>();
-    }
+    [[nodiscard]] auto acquire_next_image(semaphore& semaphore
+    ) noexcept -> std::expected<std::uint32_t, result>;
 
-    [[nodiscard]] auto acquire_next_image(semaphore& semapho
-    ) noexcept -> std::expected<std::uint32_t, result> {
-        auto index = 0u;
-        return to_expected(vkAcquireNextImageKHR(
-                               &raw_.init_device(),
-                               &get(),
-                               std::numeric_limits<std::uint32_t>::max(),
-                               &semapho.get(),
-                               nullptr,
-                               &index
-                           ))
-            .transform([&]() noexcept -> std::uint32_t { return index; });
-    }
+    [[nodiscard]] auto image_format() const noexcept -> format;
 
-    [[nodiscard]] auto image_format() const noexcept -> format { return image_format_; }
+    [[nodiscard]] auto extent() const noexcept -> extent2d;
 
-    [[nodiscard]] auto extent() const noexcept -> extent2d { return extent_; }
-
-    [[nodiscard]] auto width() const noexcept -> std::uint32_t { return extent_.width; }
-
-    [[nodiscard]] auto height() const noexcept -> std::uint32_t { return extent_.height; }
-
-    [[nodiscard]] auto get() noexcept -> raw::swapchain_khr& { return raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::swapchain_khr&;
 
   private:
     raii::swapchain_khr raw_;

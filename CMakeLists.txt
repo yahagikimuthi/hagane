@@ -47,6 +47,7 @@ add_library(hgn STATIC
     src/queue.cpp
     src/rendering.cpp
     src/surface.cpp
+    src/swapchain.cpp
 )
 
 add_library(hgn::hgn ALIAS hgn)

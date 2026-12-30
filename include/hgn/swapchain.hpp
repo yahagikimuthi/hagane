@@ -15,7 +15,6 @@
 
 #pragma once
 
-#include <cassert>
 #include <cstdint>
 #include <expected>
 #include <limits>
@@ -56,7 +55,6 @@ class swapchain_khr final {
         }
 
         return raws | std::views::transform([](raw::image* raw) noexcept -> borrowed_image {
-                   assert(raw != nullptr);
                    return borrowed_image{*raw};
                }) |
                std::ranges::to<std::vector>();

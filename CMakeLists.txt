@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.30)
 
 project(hgn
-LANGUAGES CXX
+    LANGUAGES CXX
 )
 
 set(CMAKE_CXX_STANDARD 26)

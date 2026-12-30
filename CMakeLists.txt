@@ -16,6 +16,7 @@ add_library(hgn STATIC
     src/hgn.cpp
     src/instance.cpp
     src/vk_mem_alloc.cpp
+    src/buffer.cpp
 )
 
 add_library(hgn::hgn ALIAS hgn)

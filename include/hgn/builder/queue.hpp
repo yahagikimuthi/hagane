@@ -30,39 +30,15 @@
 namespace hgn {
 class present_executor final {
   public:
-    explicit present_executor(raw::queue& queue) noexcept : queue_{std::ref(queue)} {
-        info_.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
-    }
+    explicit present_executor(raw::queue& queue) noexcept;
 
-    auto swapchain(swapchain_khr& swapchain) noexcept -> present_executor& {
-        swapchain_ = &swapchain.get();
-        return *this;
-    }
+    auto swapchain(swapchain_khr& swapchain) noexcept -> present_executor&;
 
-    auto wait_semaphore(semaphore& semaphore) noexcept -> present_executor& {
-        wait_semaphore_ = &semaphore.get();
-        return *this;
-    }
+    auto wait_semaphore(semaphore& semaphore) noexcept -> present_executor&;
 
-    auto image_index(const std::uint32_t index) noexcept -> present_executor& {
-        image_index_ = index;
-        return *this;
-    }
+    auto image_index(const std::uint32_t index) noexcept -> present_executor&;
 
-    auto present() noexcept -> std::expected<void, result> {
-        if (swapchain_ != nullptr) {
-            info_.pSwapchains    = &swapchain_;
-            info_.swapchainCount = 1;
-        }
-        if (wait_semaphore_ != nullptr) {
-            info_.pWaitSemaphores    = &wait_semaphore_;
-            info_.waitSemaphoreCount = 1;
-        }
-
-        info_.pImageIndices = &image_index_;
-
-        return to_expected(vkQueuePresentKHR(&queue_.get(), &info_));
-    }
+    auto present() noexcept -> std::expected<void, result>;
 
   private:
     VkPresentInfoKHR                   info_{};
@@ -74,56 +50,21 @@ class present_executor final {
 
 class submitter final {
   public:
-    explicit submitter(raw::queue& queue) noexcept : queue_{std::ref(queue)} {
-        info_.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
-    }
+    explicit submitter(raw::queue& queue) noexcept;
 
-    auto command_buffer(command_buffer& buffer) noexcept -> submitter& {
-        cmd_ = &buffer.get();
-        return *this;
-    }
+    auto command_buffer(command_buffer& buffer) noexcept -> submitter&;
 
-    auto wait_semaphore(semaphore& wait) noexcept -> submitter& {
-        wait_ = &wait.get();
-        return *this;
-    }
+    auto wait_semaphore(semaphore& wait) noexcept -> submitter&;
 
-    auto signal_semaphore(semaphore& signal) noexcept -> submitter& {
-        signal_ = &signal.get();
-        return *this;
-    }
+    auto signal_semaphore(semaphore& signal) noexcept -> submitter&;
 
-    auto wait_stage(const pipeline_stage_flag_bits stage) noexcept -> submitter& {
-        wait_stage_ = static_cast<VkPipelineStageFlagBits>(stage);
-        return *this;
-    }
+    auto wait_stage(const pipeline_stage_flag_bits stage) noexcept -> submitter&;
 
-    [[nodiscard]] auto submit(fence& fence) noexcept -> std::expected<void, result> {
-        return submit(&fence.get());
-    }
+    [[nodiscard]] auto submit(fence& fence) noexcept -> std::expected<void, result>;
 
-    [[nodiscard]] auto submit() noexcept -> std::expected<void, result> { return submit(nullptr); }
+    [[nodiscard]] auto submit() noexcept -> std::expected<void, result>;
 
   private:
-    [[nodiscard]] auto submit(raw::fence* fence) noexcept -> std::expected<void, result> {
-        auto wait_stage         = static_cast<std::uint32_t>(wait_stage_);
-        info_.pWaitDstStageMask = &wait_stage;
-        if (cmd_ != nullptr) {
-            info_.commandBufferCount = 1;
-            info_.pCommandBuffers    = &cmd_;
-        }
-        if (wait_ != nullptr) {
-            info_.waitSemaphoreCount = 1;
-            info_.pWaitSemaphores    = &wait_;
-        }
-        if (signal_ != nullptr) {
-            info_.signalSemaphoreCount = 1;
-            info_.pSignalSemaphores    = &signal_;
-        }
-
-        return to_expected(vkQueueSubmit(&queue_.get(), 1, &info_, fence));
-    }
-
     VkSubmitInfo                       info_{};
     raw::command_buffer*               cmd_{};
     raw::semaphore*                    wait_{};

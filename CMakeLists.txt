@@ -39,6 +39,7 @@ add_library(hgn STATIC
     src/command.cpp
     src/compute.cpp
     src/descriptor_pool.cpp
+    src/descriptor.cpp
 )
 
 add_library(hgn::hgn ALIAS hgn)

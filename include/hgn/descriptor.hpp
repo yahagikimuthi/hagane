@@ -24,10 +24,9 @@
 namespace hgn {
 class descriptor_set_layout final {
   public:
-    descriptor_set_layout(raw::descriptor_set_layout& raw, raw::device& dev) noexcept
-        : raw_{raw, dev} {}
+    descriptor_set_layout(raw::descriptor_set_layout& raw, raw::device& dev) noexcept;
 
-    [[nodiscard]] auto get() noexcept -> raw::descriptor_set_layout& { return raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::descriptor_set_layout&;
 
   private:
     raii::descriptor_set_layout raw_;

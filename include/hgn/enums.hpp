@@ -17,52 +17,23 @@
 
 #include <cstdint>
 #include <expected>
-#include <type_traits>
-#include <utility>
 
 #include <hgn/third_parties/vk_mem_alloc.h>
 #include <vulkan/vulkan.h>
 
-namespace hgn::detail {
-template <typename T>
-    requires std::is_scoped_enum_v<T>
-[[nodiscard]] constexpr auto bit_or(const T a, const T b) noexcept -> T {
-    const auto raw_a = std::to_underlying(a);
-    const auto raw_b = std::to_underlying(b);
-    return static_cast<T>(raw_a | raw_b);
-}
-
-template <typename T>
-    requires std::is_scoped_enum_v<T>
-[[nodiscard]] constexpr auto bit_and(const T a, const T b) noexcept -> T {
-    const auto raw_a = std::to_underlying(a);
-    const auto raw_b = std::to_underlying(b);
-    return static_cast<T>(raw_a & raw_b);
-}
-}  // namespace hgn::detail
-
 namespace hgn {
-[[nodiscard]] constexpr auto success(const VkResult res) noexcept -> bool {
-    return res == VK_SUCCESS;
-}
+[[nodiscard]] auto success(const VkResult res) noexcept -> bool;
 
-[[nodiscard]] constexpr auto fail(const VkResult res) noexcept -> bool {
-    return not success(res);
-}
+[[nodiscard]] auto fail(const VkResult res) noexcept -> bool;
 
 enum class result : std::int32_t {
     error_out_of_date_khr = VK_ERROR_OUT_OF_DATE_KHR,
     suboptimal_khr        = VK_SUBOPTIMAL_KHR
 };
 
-[[nodiscard]] constexpr auto to_unexpected(const VkResult res) noexcept -> std::unexpected<result> {
-    return std::unexpected{static_cast<result>(res)};
-}
+[[nodiscard]] auto to_unexpected(const VkResult res) noexcept -> std::unexpected<result>;
 
-[[nodiscard]] constexpr auto to_expected(const VkResult res
-) noexcept -> std::expected<void, result> {
-    return success(res) ? std::expected<void, result>{} : std::unexpected{static_cast<result>(res)};
-}
+[[nodiscard]] auto to_expected(const VkResult res) noexcept -> std::expected<void, result>;
 
 enum class queue_flag_bits : std::int32_t {  // NOLINT
     none     = 0,
@@ -70,15 +41,11 @@ enum class queue_flag_bits : std::int32_t {  // NOLINT
     compute  = VK_QUEUE_COMPUTE_BIT
 };
 
-[[nodiscard]] constexpr auto operator|(const queue_flag_bits a, const queue_flag_bits b) noexcept
-    -> queue_flag_bits {
-    return detail::bit_or(a, b);
-}
+[[nodiscard]] auto operator|(const queue_flag_bits a, const queue_flag_bits b) noexcept
+    -> queue_flag_bits;
 
-[[nodiscard]] constexpr auto operator&(const queue_flag_bits a, const queue_flag_bits b) noexcept
-    -> queue_flag_bits {
-    return detail::bit_and(a, b);
-}
+[[nodiscard]] auto operator&(const queue_flag_bits a, const queue_flag_bits b) noexcept
+    -> queue_flag_bits;
 
 enum class format : std::int32_t {  // NOLINT
     b8g8r8a8_srgb      = VK_FORMAT_B8G8R8A8_SRGB,
@@ -113,17 +80,12 @@ enum class image_aspect_flag_bits : std::int32_t {  // NOLINT
     depth = VK_IMAGE_ASPECT_DEPTH_BIT
 };
 
-[[nodiscard]] constexpr auto operator|(
+[[nodiscard]] auto operator|(
     const image_aspect_flag_bits a, const image_aspect_flag_bits b
-) noexcept -> image_aspect_flag_bits {
-    return detail::bit_or(a, b);
-}
+) noexcept -> image_aspect_flag_bits;
 
-constexpr auto operator|=(image_aspect_flag_bits& a, const image_aspect_flag_bits b) noexcept
-    -> image_aspect_flag_bits& {
-    const auto tmp = a | b;
-    return a       = tmp;
-}
+auto operator|=(image_aspect_flag_bits& a, const image_aspect_flag_bits b) noexcept
+    -> image_aspect_flag_bits&;
 
 enum class image_usage_flag_bits : std::int32_t {  // NOLINT
     depth_stencil_attachment = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
@@ -131,11 +93,8 @@ enum class image_usage_flag_bits : std::int32_t {  // NOLINT
     sampled                  = VK_IMAGE_USAGE_SAMPLED_BIT
 };
 
-[[nodiscard]] constexpr auto operator|(
-    const image_usage_flag_bits a, const image_usage_flag_bits b
-) noexcept -> image_usage_flag_bits {
-    return detail::bit_or(a, b);
-}
+[[nodiscard]] auto operator|(const image_usage_flag_bits a, const image_usage_flag_bits b) noexcept
+    -> image_usage_flag_bits;
 
 enum class buffer_usage_flag_bits : std::int32_t {  // NOLINT
     vertex         = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
@@ -146,11 +105,9 @@ enum class buffer_usage_flag_bits : std::int32_t {  // NOLINT
     storage_buffer = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT
 };
 
-[[nodiscard]] constexpr auto operator|(
+[[nodiscard]] auto operator|(
     const buffer_usage_flag_bits a, const buffer_usage_flag_bits b
-) noexcept -> buffer_usage_flag_bits {
-    return detail::bit_or(a, b);
-}
+) noexcept -> buffer_usage_flag_bits;
 
 enum class allocation_create_flag_bits : std::int32_t {  // NOLINT
     none                         = 0,
@@ -158,11 +115,9 @@ enum class allocation_create_flag_bits : std::int32_t {  // NOLINT
     mapped                       = VMA_ALLOCATION_CREATE_MAPPED_BIT
 };
 
-[[nodiscard]] constexpr auto operator|(
+[[nodiscard]] auto operator|(
     const allocation_create_flag_bits a, const allocation_create_flag_bits b
-) noexcept -> allocation_create_flag_bits {
-    return detail::bit_or(a, b);
-}
+) noexcept -> allocation_create_flag_bits;
 
 enum class memory_usage : std::int32_t {  // NOLINT
     none   = VMA_MEMORY_USAGE_AUTO,
@@ -176,11 +131,9 @@ enum class shader_stage_flag_bits : std::int32_t {  // NOLINT
     compute  = VK_SHADER_STAGE_COMPUTE_BIT
 };
 
-[[nodiscard]] constexpr auto operator|(
+[[nodiscard]] auto operator|(
     const shader_stage_flag_bits a, const shader_stage_flag_bits b
-) noexcept -> shader_stage_flag_bits {
-    return detail::bit_or(a, b);
-}
+) noexcept -> shader_stage_flag_bits;
 
 enum class descriptor_type : std::int32_t {  // NOLINT
     uniform_buffer = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
@@ -215,10 +168,8 @@ enum class access_flag_bits : std::int32_t {  // NOLINT
     depth_stencil_attachment_write = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT
 };
 
-[[nodiscard]] constexpr auto operator|(const access_flag_bits a, const access_flag_bits b) noexcept
-    -> access_flag_bits {
-    return detail::bit_or(a, b);
-}
+[[nodiscard]] auto operator|(const access_flag_bits a, const access_flag_bits b) noexcept
+    -> access_flag_bits;
 
 using extent2d = VkExtent2D;
 }  // namespace hgn

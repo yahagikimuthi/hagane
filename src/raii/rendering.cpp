@@ -60,4 +60,15 @@ shader_module::deleter::deleter(raw::device& dev) noexcept : dev_{std::ref(dev)}
 void shader_module::deleter::operator()(raw::shader_module* ptr) noexcept {
     vkDestroyShaderModule(&dev_.get(), ptr, nullptr);
 }
+
+shader_module::shader_module(raw::shader_module& raw, raw::device& dev) noexcept
+    : raw_{&raw, deleter{dev}} {}
+
+[[nodiscard]] auto shader_module::get() noexcept -> raw::shader_module& {
+    return *raw_;
+}
+
+[[nodiscard]] shader_module::operator raw::shader_module&() noexcept {
+    return get();
+}
 }  // namespace hgn::raii

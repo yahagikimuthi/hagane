@@ -91,7 +91,7 @@ class shader_module final {
     };
 
   public:
-    shader_module(raw::shader_module& raw, raw::device& dev) noexcept : raw_{&raw, deleter{dev}} {}
+    shader_module(raw::shader_module& raw, raw::device& dev) noexcept;
 
     shader_module(const shader_module&) noexcept                    = delete;
     auto operator=(const shader_module&) noexcept -> shader_module& = delete;
@@ -100,9 +100,9 @@ class shader_module final {
     auto operator=(shader_module&&) && noexcept -> shader_module&   = delete;
     ~shader_module() noexcept                                       = default;
 
-    [[nodiscard]] auto get() noexcept -> raw::shader_module& { return *raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::shader_module&;
 
-    [[nodiscard]] operator raw::shader_module&() noexcept { return get(); }
+    [[nodiscard]] operator raw::shader_module&() noexcept;
 
   private:
     std::unique_ptr<raw::shader_module, deleter> raw_;

@@ -17,6 +17,8 @@
 
 #include <functional>
 
+#include <hgn/third_parties/vk_mem_alloc.h>
+
 #include "hgn/raw/raw.hpp"
 
 namespace hgn::raii {

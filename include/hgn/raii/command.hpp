@@ -26,7 +26,7 @@
 namespace hgn::raii {
 class allocator final {
   public:
-    explicit allocator(raw::allocator& raw) noexcept : raw_{&raw} {}
+    explicit allocator(raw::allocator& raw) noexcept;
 
     allocator(const allocator&) noexcept                    = delete;
     auto operator=(const allocator&) noexcept -> allocator& = delete;
@@ -40,10 +40,9 @@ class allocator final {
     [[nodiscard]] operator raw::allocator&() noexcept { return get(); }
 
   private:
-    std::unique_ptr<raw::allocator, decltype([](raw::allocator* ptr) noexcept -> void {
-                        vmaDestroyAllocator(ptr);
-                    })>
-        raw_;
+    using deleter =
+        decltype([](raw::allocator* ptr) noexcept -> void { vmaDestroyAllocator(ptr); });
+    std::unique_ptr<raw::allocator, deleter> raw_;
 };
 
 class command_pool final {

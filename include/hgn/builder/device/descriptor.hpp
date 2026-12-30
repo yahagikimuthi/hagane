@@ -51,7 +51,7 @@ class descriptor_set_layout_binding_pusher final {
         return *this;
     }
 
-    auto push() noexcept -> descriptor_set_layout_creator& {
+    auto push() -> descriptor_set_layout_creator& {
         auto& vec = vec_.get();
         vec.emplace_back(binding_);
         return creator_;

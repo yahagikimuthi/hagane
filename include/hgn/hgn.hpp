@@ -32,32 +32,20 @@ class instance_creator final {
   public:
     instance_creator() noexcept;
 
-    /**
-     * @throw std::bad_alloc
-     */
     auto app_name(const std::string_view name) -> instance_creator&;
 
     auto app_version(
         const std::uint32_t major, const std::uint32_t minor, const std::uint32_t patch
     ) noexcept -> instance_creator&;
 
-    /**
-     * @throw std::bad_alloc
-     */
     auto engine_name(const std::string_view name) -> instance_creator&;
 
     auto engine_version(
         const std::uint32_t major, const std::uint32_t minor, const std::uint32_t patch
     ) noexcept -> instance_creator&;
 
-    /**
-     * @throw std::bad_alloc
-     */
     auto extensions(const std::span<const std::string_view> extensions) -> instance_creator&;
 
-    /**
-     * @throw std::bad_alloc
-     */
     [[nodiscard]] auto create() -> std::expected<instance, result>;
 
   private:

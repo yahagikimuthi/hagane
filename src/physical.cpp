@@ -51,7 +51,7 @@ physical_device::physical_device(raw::physical_device& raw) noexcept : raw_{std:
     vkGetPhysicalDeviceQueueFamilyProperties(&get(), &count, nullptr);
 
     return std::views::indices(count) |
-           std::views::transform([this](std::uint32_t index) noexcept -> queue_family {
+           std::views::transform([this](std::uint32_t index) -> queue_family {
                return queue_family{index, get()};
            }) |
            std::ranges::to<std::vector>();

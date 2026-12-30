@@ -24,26 +24,12 @@
 namespace hgn {
 class descriptor_pool final {
   public:
-    descriptor_pool(raw::descriptor_pool& raw, raw::device& dev) noexcept : raw_{raw, dev} {}
+    descriptor_pool(raw::descriptor_pool& raw, raw::device& dev) noexcept;
 
-    [[nodiscard]] auto get() noexcept -> raw::descriptor_pool& { return raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::descriptor_pool&;
 
     [[nodiscard]] auto get_descriptor_set(descriptor_set_layout& layout
-    ) noexcept -> std::expected<descriptor_set, result> {
-        auto info           = VkDescriptorSetAllocateInfo{};
-        info.sType          = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
-        info.descriptorPool = &get();
-
-        auto* ptr               = &layout.get();
-        info.descriptorSetCount = 1;
-        info.pSetLayouts        = &ptr;
-
-        auto* raw = static_cast<raw::descriptor_set*>(nullptr);
-        return to_expected(vkAllocateDescriptorSets(&raw_.init_device(), &info, &raw))
-            .transform([&]() noexcept -> descriptor_set {
-                return descriptor_set{*raw, raw_.init_device()};
-            });
-    }
+    ) noexcept -> std::expected<descriptor_set, result>;
 
   private:
     raii::descriptor_pool raw_;

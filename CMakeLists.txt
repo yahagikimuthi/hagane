@@ -38,6 +38,7 @@ add_library(hgn STATIC
     src/raii/sync.cpp
     src/command.cpp
     src/compute.cpp
+    src/descriptor_pool.cpp
 )
 
 add_library(hgn::hgn ALIAS hgn)

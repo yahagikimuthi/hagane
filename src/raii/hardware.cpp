@@ -48,4 +48,14 @@ surface_khr::surface_khr(raw::surface_khr& raw, raw::instance& instance) noexcep
 [[nodiscard]] surface_khr::operator raw::surface_khr&() noexcept {
     return get();
 }
+
+device::device(raw::device& raw) noexcept : raw_{&raw} {}
+
+[[nodiscard]] auto device::get() noexcept -> raw::device& {
+    return *raw_;
+}
+
+[[nodiscard]] device::operator raw::device&() noexcept {
+    return get();
+}
 }  // namespace hgn::raii

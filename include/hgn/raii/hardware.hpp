@@ -76,7 +76,7 @@ class surface_khr final {
 
 class device final {
   public:
-    explicit device(raw::device& raw) noexcept : raw_{&raw} {}
+    explicit device(raw::device& raw) noexcept;
 
     device(const device&) noexcept                    = delete;
     auto operator=(const device&) noexcept -> device& = delete;
@@ -85,14 +85,13 @@ class device final {
     auto operator=(device&&) && noexcept -> device&   = delete;
     ~device() noexcept                                = default;
 
-    [[nodiscard]] auto get() noexcept -> raw::device& { return *raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::device&;
 
-    [[nodiscard]] operator raw::device&() noexcept { return get(); }
+    [[nodiscard]] operator raw::device&() noexcept;
 
   private:
-    std::unique_ptr<raw::device, decltype([](raw::device* ptr) noexcept -> void {
-                        vkDestroyDevice(ptr, nullptr);
-                    })>
-        raw_;
+    using deleter =
+        decltype([](raw::device* ptr) noexcept -> void { vkDestroyDevice(ptr, nullptr); });
+    std::unique_ptr<raw::device, deleter> raw_;
 };
 }  // namespace hgn::raii

@@ -76,7 +76,7 @@ class descriptor_set_writer final {
         return *this;
     }
 
-    auto push() noexcept -> descriptor_set_updator& {
+    auto push() -> descriptor_set_updator& {
         if (buffer_info_.get().buffer != nullptr) write_.pBufferInfo = &buffer_info_.get();
         if (image_info_.get().imageView != nullptr or image_info_.get().sampler != nullptr)
             write_.pImageInfo = &image_info_.get();

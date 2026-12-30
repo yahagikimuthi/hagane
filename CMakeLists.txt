@@ -19,6 +19,7 @@ add_library(hgn STATIC
     src/buffer.cpp
     src/raii/hardware.cpp
     src/raii/buffer.cpp
+    src/raii/command.cpp
 )
 
 add_library(hgn::hgn ALIAS hgn)

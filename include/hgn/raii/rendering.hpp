@@ -62,7 +62,7 @@ class pipeline final {
     };
 
   public:
-    pipeline(raw::pipeline& raw, raw::device& dev) noexcept : raw_{&raw, deleter{dev}} {}
+    pipeline(raw::pipeline& raw, raw::device& dev) noexcept;
 
     pipeline(const pipeline&) noexcept                    = delete;
     auto operator=(const pipeline&) noexcept -> pipeline& = delete;
@@ -71,9 +71,9 @@ class pipeline final {
     auto operator=(pipeline&&) && noexcept -> pipeline&   = delete;
     ~pipeline() noexcept                                  = default;
 
-    [[nodiscard]] auto get() noexcept -> raw::pipeline& { return *raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::pipeline&;
 
-    [[nodiscard]] operator raw::pipeline&() noexcept { return get(); }
+    [[nodiscard]] operator raw::pipeline&() noexcept;
 
   private:
     std::unique_ptr<raw::pipeline, deleter> raw_;

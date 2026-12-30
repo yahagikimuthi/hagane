@@ -90,4 +90,14 @@ descriptor_set_layout::descriptor_set_layout(
 [[nodiscard]] descriptor_set_layout::operator raw::descriptor_set_layout&() noexcept {
     return get();
 }
+
+descriptor_pool::deleter::deleter(raw::device& dev) noexcept : dev_{std::ref(dev)} {}
+
+void descriptor_pool::deleter::operator()(raw::descriptor_pool* ptr) noexcept {
+    vkDestroyDescriptorPool(&dev_.get(), ptr, nullptr);
+}
+
+[[nodiscard]] auto descriptor_pool::deleter::device() noexcept -> raw::device& {
+    return dev_;
+}
 }  // namespace hgn::raii

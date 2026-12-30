@@ -140,13 +140,11 @@ class descriptor_set_layout final {
 class descriptor_pool final {
     class deleter final {
       public:
-        explicit deleter(raw::device& dev) noexcept : dev_{std::ref(dev)} {}
+        explicit deleter(raw::device& dev) noexcept;
 
-        void operator()(raw::descriptor_pool* ptr) noexcept {
-            vkDestroyDescriptorPool(&dev_.get(), ptr, nullptr);
-        }
+        void operator()(raw::descriptor_pool* ptr) noexcept;
 
-        [[nodiscard]] auto device() noexcept -> raw::device& { return dev_; }
+        [[nodiscard]] auto device() noexcept -> raw::device&;
 
       private:
         std::reference_wrapper<raw::device> dev_;

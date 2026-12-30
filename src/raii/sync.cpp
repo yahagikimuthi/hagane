@@ -27,4 +27,14 @@ semaphore::deleter::deleter(raw::device& dev) noexcept : dev_{std::ref(dev)} {}
 void semaphore::deleter::operator()(raw::semaphore* ptr) noexcept {
     vkDestroySemaphore(&dev_.get(), ptr, nullptr);
 }
+
+semaphore::semaphore(raw::semaphore& raw, raw::device& dev) noexcept : raw_{&raw, deleter{dev}} {}
+
+[[nodiscard]] auto semaphore::get() noexcept -> raw::semaphore& {
+    return *raw_;
+}
+
+[[nodiscard]] semaphore::operator raw::semaphore&() noexcept {
+    return get();
+}
 }  // namespace hgn::raii

@@ -33,7 +33,7 @@ class semaphore final {
     };
 
   public:
-    semaphore(raw::semaphore& raw, raw::device& dev) noexcept : raw_{&raw, deleter{dev}} {}
+    semaphore(raw::semaphore& raw, raw::device& dev) noexcept;
 
     semaphore(const semaphore&) noexcept                    = delete;
     auto operator=(const semaphore&) noexcept -> semaphore& = delete;
@@ -42,9 +42,9 @@ class semaphore final {
     auto operator=(semaphore&&) && noexcept -> semaphore&   = delete;
     ~semaphore() noexcept                                   = default;
 
-    [[nodiscard]] auto get() noexcept -> raw::semaphore& { return *raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::semaphore&;
 
-    [[nodiscard]] operator raw::semaphore&() noexcept { return get(); }
+    [[nodiscard]] operator raw::semaphore&() noexcept;
 
   private:
     std::unique_ptr<raw::semaphore, deleter> raw_;

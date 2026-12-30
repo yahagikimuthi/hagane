@@ -35,6 +35,7 @@ add_library(hgn STATIC
     src/builder/queue.cpp
     src/raii/image.cpp
     src/raii/rendering.cpp
+    src/raii/sync.cpp
 )
 
 add_library(hgn::hgn ALIAS hgn)

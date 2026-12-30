@@ -60,12 +60,9 @@ class swapchain_khr final {
 class image final {
     class deleter final {
       public:
-        deleter(raw::allocator& allocator, raw::allocation& allocation) noexcept
-            : allocator_{std::ref(allocator)}, allocation_{std::ref(allocation)} {}
+        deleter(raw::allocator& allocator, raw::allocation& allocation) noexcept;
 
-        void operator()(raw::image* ptr) noexcept {
-            vmaDestroyImage(&allocator_.get(), ptr, &allocation_.get());
-        }
+        void operator()(raw::image* ptr) noexcept;
 
       private:
         std::reference_wrapper<raw::allocator>  allocator_;

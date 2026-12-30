@@ -47,4 +47,11 @@ swapchain_khr::swapchain_khr(raw::swapchain_khr& raw, raw::device& dev) noexcept
 [[nodiscard]] auto swapchain_khr::init_device() noexcept -> raw::device& {
     return raw_.get_deleter().device();
 }
+
+image::deleter::deleter(raw::allocator& allocator, raw::allocation& allocation) noexcept
+    : allocator_{std::ref(allocator)}, allocation_{std::ref(allocation)} {}
+
+void image::deleter::operator()(raw::image* ptr) noexcept {
+    vmaDestroyImage(&allocator_.get(), ptr, &allocation_.get());
+}
 }  // namespace hgn::raii

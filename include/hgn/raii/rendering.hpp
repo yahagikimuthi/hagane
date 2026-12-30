@@ -35,8 +35,7 @@ class pipeline_layout final {
     };
 
   public:
-    pipeline_layout(raw::pipeline_layout& raw, raw::device& dev) noexcept
-        : raw_{&raw, deleter{dev}} {}
+    pipeline_layout(raw::pipeline_layout& raw, raw::device& dev) noexcept;
 
     pipeline_layout(const pipeline_layout&) noexcept                    = delete;
     auto operator=(const pipeline_layout&) noexcept -> pipeline_layout& = delete;
@@ -45,9 +44,9 @@ class pipeline_layout final {
     auto operator=(pipeline_layout&&) && noexcept -> pipeline_layout&   = delete;
     ~pipeline_layout() noexcept                                         = default;
 
-    [[nodiscard]] auto get() noexcept -> raw::pipeline_layout& { return *raw_; }
+    [[nodiscard]] auto get() noexcept -> raw::pipeline_layout&;
 
-    [[nodiscard]] operator raw::pipeline_layout&() noexcept { return get(); }
+    [[nodiscard]] operator raw::pipeline_layout&() noexcept;
 
   private:
     std::unique_ptr<raw::pipeline_layout, deleter> raw_;

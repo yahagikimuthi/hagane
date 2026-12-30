@@ -28,4 +28,15 @@ pipeline_layout::deleter::deleter(raw::device& dev) noexcept : dev_{std::ref(dev
 void pipeline_layout::deleter::operator()(raw::pipeline_layout* ptr) noexcept {
     vkDestroyPipelineLayout(&dev_.get(), ptr, nullptr);
 }
+
+pipeline_layout::pipeline_layout(raw::pipeline_layout& raw, raw::device& dev) noexcept
+    : raw_{&raw, deleter{dev}} {}
+
+[[nodiscard]] auto pipeline_layout::get() noexcept -> raw::pipeline_layout& {
+    return *raw_;
+}
+
+[[nodiscard]] pipeline_layout::operator raw::pipeline_layout&() noexcept {
+    return get();
+}
 }  // namespace hgn::raii

@@ -34,27 +34,13 @@ class vertex_attribute_pusher final {
         graphics_pipeline_creator&                      creator,
         const std::uint32_t                             location,
         std::vector<VkVertexInputAttributeDescription>& vec
-    ) noexcept
-        : creator_{std::ref(creator)}, vec_{std::ref(vec)} {
-        attribute_.binding  = 0;
-        attribute_.location = location;
-    }
+    ) noexcept;
 
-    auto format(const format fmt) noexcept -> vertex_attribute_pusher& {
-        attribute_.format = static_cast<VkFormat>(fmt);
-        return *this;
-    }
+    auto format(const format fmt) noexcept -> vertex_attribute_pusher&;
 
-    auto offset(const std::uint32_t n) noexcept -> vertex_attribute_pusher& {
-        attribute_.offset = n;
-        return *this;
-    }
+    auto offset(const std::uint32_t n) noexcept -> vertex_attribute_pusher&;
 
-    auto push() noexcept -> graphics_pipeline_creator& {
-        auto& vec = vec_.get();
-        vec.emplace_back(attribute_);
-        return creator_;
-    }
+    auto push() -> graphics_pipeline_creator&;
 
   private:
     VkVertexInputAttributeDescription                                      attribute_{};
@@ -64,160 +50,39 @@ class vertex_attribute_pusher final {
 
 class graphics_pipeline_creator final {
   public:
-    explicit graphics_pipeline_creator(raw::device& dev) noexcept : dev_{std::ref(dev)} {
-        info_.sType      = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
-        info_.renderPass = nullptr;
-        info_.subpass    = 0;
+    explicit graphics_pipeline_creator(raw::device& dev) noexcept;
 
-        vertex_state_.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
+    auto size(const std::uint32_t stride) noexcept -> graphics_pipeline_creator&;
 
-        vertex_binding_.binding   = 0;
-        vertex_binding_.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
+    auto push_attribute(const std::uint32_t location) noexcept -> vertex_attribute_pusher;
 
-        assembly_.sType    = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
-        assembly_.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
-        assembly_.primitiveRestartEnable = VK_FALSE;
+    auto color_format(const format fmt) noexcept -> graphics_pipeline_creator&;
 
-        dynamic_states_      = {VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR};
-        dynamic_state_.sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO;
+    auto push_shader(shader_module& shader, const shader_stage_flag_bits stage)
+        -> graphics_pipeline_creator&;
 
-        viewport_.sType         = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
-        viewport_.viewportCount = 1;
-        viewport_.scissorCount  = 1;
+    auto layout(pipeline_layout& layout) noexcept -> graphics_pipeline_creator&;
 
-        rasterization_.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
-        rasterization_.depthClampEnable        = VK_FALSE;
-        rasterization_.rasterizerDiscardEnable = VK_FALSE;
-        rasterization_.polygonMode             = VK_POLYGON_MODE_FILL;
-        rasterization_.lineWidth               = 1.f;
-        rasterization_.cullMode                = VK_CULL_MODE_NONE;
-        rasterization_.frontFace               = VK_FRONT_FACE_CLOCKWISE;
-        rasterization_.depthBiasEnable         = VK_FALSE;
+    auto depth_format(const format fmt) noexcept -> graphics_pipeline_creator&;
 
-        multisample_.sType               = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
-        multisample_.sampleShadingEnable = VK_FALSE;
-        multisample_.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
-
-        color_blend_attachment_.colorWriteMask =
-            VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT |
-            VK_COLOR_COMPONENT_A_BIT;
-        color_blend_attachment_.blendEnable = VK_FALSE;
-
-        color_blend_.sType         = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
-        color_blend_.logicOpEnable = VK_FALSE;
-
-        rendering_.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
-    }
-
-    auto size(const std::uint32_t stride) noexcept -> graphics_pipeline_creator& {
-        vertex_binding_.stride = stride;
-        return *this;
-    }
-
-    auto push_attribute(const std::uint32_t location) noexcept -> vertex_attribute_pusher {
-        return {*this, location, vertex_attributes_};
-    }
-
-    auto color_format(const format fmt) noexcept -> graphics_pipeline_creator& {
-        color_attachment_ = static_cast<VkFormat>(fmt);
-        return *this;
-    }
-
-    auto shader(shader_module& shader, const shader_stage_flag_bits stage) noexcept
-        -> graphics_pipeline_creator& {
-        auto info   = VkPipelineShaderStageCreateInfo{};  // NOLINT
-        info.sType  = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-        info.pName  = "main";
-        info.module = &shader.get();
-        info.stage  = static_cast<VkShaderStageFlagBits>(stage);
-        shaders_.emplace_back(info);
-        return *this;
-    }
-
-    auto layout(pipeline_layout& layout) noexcept -> graphics_pipeline_creator& {
-        info_.layout = &layout.get();
-        return *this;
-    }
-
-    auto depth_format(const format fmt) noexcept -> graphics_pipeline_creator& {
-        rendering_.depthAttachmentFormat = static_cast<VkFormat>(fmt);
-        return *this;
-    }
-
-    [[nodiscard]] auto create() noexcept -> std::expected<graphics_pipeline, result> {
-        vertex_state_.vertexBindingDescriptionCount = 1;
-        vertex_state_.pVertexBindingDescriptions    = &vertex_binding_;
-        vertex_state_.vertexAttributeDescriptionCount =
-            static_cast<std::uint32_t>(vertex_attributes_.size());
-        vertex_state_.pVertexAttributeDescriptions = vertex_attributes_.data();
-
-        dynamic_state_.dynamicStateCount = 2;
-        dynamic_state_.pDynamicStates    = dynamic_states_.data();
-
-        color_blend_.attachmentCount = 1;
-        color_blend_.pAttachments    = &color_blend_attachment_;
-
-        rendering_.colorAttachmentCount    = 1;
-        rendering_.pColorAttachmentFormats = &color_attachment_;
-
-        auto depth_stencil             = VkPipelineDepthStencilStateCreateInfo{};
-        depth_stencil.sType            = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
-        depth_stencil.depthTestEnable  = VK_TRUE;
-        depth_stencil.depthWriteEnable = VK_TRUE;
-        depth_stencil.depthCompareOp   = VK_COMPARE_OP_LESS;
-        depth_stencil.depthBoundsTestEnable = VK_FALSE;
-        depth_stencil.stencilTestEnable     = VK_FALSE;
-
-        info_.pVertexInputState   = &vertex_state_;
-        info_.pInputAssemblyState = &assembly_;
-        info_.pDynamicState       = &dynamic_state_;
-        info_.pViewportState      = &viewport_;
-        info_.pRasterizationState = &rasterization_;
-        info_.pMultisampleState   = &multisample_;
-        info_.pColorBlendState    = &color_blend_;
-        info_.stageCount          = static_cast<std::uint32_t>(shaders_.size());
-        info_.pStages             = shaders_.data();
-        info_.pNext               = &rendering_;
-        info_.pDepthStencilState  = &depth_stencil;
-
-        auto* raw = static_cast<raw::pipeline*>(nullptr);
-        return to_expected(vkCreateGraphicsPipelines(&dev_.get(), nullptr, 1, &info_, nullptr, &raw)
-        )
-            .transform([&]() noexcept -> graphics_pipeline {
-                return graphics_pipeline{*raw, dev_.get()};
-            });
-    }
+    [[nodiscard]] auto create() noexcept -> std::expected<graphics_pipeline, result>;
 
   private:
-    // すべての設定
-    VkGraphicsPipelineCreateInfo info_{};
-    // 頂点データの大枠。下2つと組み合わせる
-    VkPipelineVertexInputStateCreateInfo vertex_state_{};
-    // 頂点データが何Bずつならんでいるか
-    VkVertexInputBindingDescription vertex_binding_{};
-    // 頂点データの属性
+    VkGraphicsPipelineCreateInfo                   info_{};
+    VkPipelineVertexInputStateCreateInfo           vertex_state_{};
+    VkVertexInputBindingDescription                vertex_binding_{};
     std::vector<VkVertexInputAttributeDescription> vertex_attributes_;
-    // 頂点をどう結んで図形にするかの指定(三角形か線かなど)
-    VkPipelineInputAssemblyStateCreateInfo assembly_{};
-    // 動的レンダリング用の管理構造体
-    VkPipelineDynamicStateCreateInfo dynamic_state_{};
-    // 具体的に何を動的に変更するのかのリスト
-    std::array<VkDynamicState, 2> dynamic_states_{};
-    // ウィンドウのどの領域に描画し、どこから内側を切り捨てるかを管理する
-    VkPipelineViewportStateCreateInfo viewport_{};
-    // 3Dポリゴンを画面上のピクセルに変換する際のルール。裏面を削るか、中身をベタ塗りにするかなど深度テストに関わる
-    VkPipelineRasterizationStateCreateInfo rasterization_{};
-    // 輪郭のギザギザを滑らかにするアンチエイリアス
-    VkPipelineMultisampleStateCreateInfo multisample_{};  // NOLINT
-    // 個々のカラー出力先に対するすでに描かれた色と新規の色をどう混ぜるかのルール
-    VkPipelineColorBlendAttachmentState color_blend_attachment_{};
-    // カラーブレンド全体の設定をまとめる構造体。複数のアタッチメントを受けたりブレンド定数を指定できる
-    VkPipelineColorBlendStateCreateInfo color_blend_{};
-    // パイプラインで使用するシェーダー構造体の配列
-    std::vector<VkPipelineShaderStageCreateInfo> shaders_;
-    // ダイナミックレンダリング用の構造体。どんなカラーフォーマットの画像に対して描画するか直接設定する
-    VkPipelineRenderingCreateInfo       rendering_{};
-    VkFormat                            color_attachment_{};
-    std::reference_wrapper<raw::device> dev_;
+    VkPipelineInputAssemblyStateCreateInfo         assembly_{};
+    VkPipelineDynamicStateCreateInfo               dynamic_state_{};
+    std::array<VkDynamicState, 2>                  dynamic_states_{};
+    VkPipelineViewportStateCreateInfo              viewport_{};
+    VkPipelineRasterizationStateCreateInfo         rasterization_{};
+    VkPipelineMultisampleStateCreateInfo           multisample_{};  // NOLINT
+    VkPipelineColorBlendAttachmentState            color_blend_attachment_{};
+    VkPipelineColorBlendStateCreateInfo            color_blend_{};
+    std::vector<VkPipelineShaderStageCreateInfo>   shaders_;
+    VkPipelineRenderingCreateInfo                  rendering_{};
+    VkFormat                                       color_attachment_{};
+    std::reference_wrapper<raw::device>            dev_;
 };
 }  // namespace hgn

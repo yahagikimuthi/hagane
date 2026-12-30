@@ -31,6 +31,7 @@ add_library(hgn STATIC
     src/builder/device/pipeline_layout.cpp
     src/builder/device/pipeline.cpp
     src/builder/device/swapchain.cpp
+    src/builder/descriptor.cpp
 )
 
 add_library(hgn::hgn ALIAS hgn)
